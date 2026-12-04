@@ -9,7 +9,7 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Times New Roman', Times, serif; }
         body { background-color: #f0f0f0; padding: 20px; color: #000; font-size: 14px; }
         .container { max-width: 850px; margin: 0 auto; background: #fff; padding: 40px; box-shadow: 0 0 15px rgba(0,0,0,0.2); border-radius: 5px; }
-        
+
         /* Tab Navigation */
         .tabs { display: flex; margin-bottom: 20px; border-bottom: 2px solid #333; }
         .tab { padding: 10px 20px; cursor: pointer; background: #e0e0e0; margin-right: 5px; border-radius: 5px 5px 0 0; font-weight: bold; font-size: 15px; }
@@ -29,7 +29,7 @@
         .label { width: 220px; font-weight: bold; font-size: 14px; }
         .colon { width: 20px; text-align: center; }
         .input-wrapper { flex: 1; position: relative; }
-        
+
         /* Input Styles */
         input[type="text"], input[type="date"], input[type="number"] {
             width: 100%; border: none; border-bottom: 1px dotted #000; outline: none;
@@ -42,7 +42,7 @@
             font-family: inherit; font-size: 14px; padding: 5px; resize: vertical; min-height: 60px;
         }
 
-        /* Locked Sections (Bagian yang tidak bisa diisi pemohon) */
+        /* Locked Sections */
         .locked-area { pointer-events: none; opacity: 0.7; }
         .locked-area input, .locked-area textarea { background-color: #f9f9f9; border-bottom: 1px solid #ccc; }
         .locked-area input[type="checkbox"] { opacity: 0.5; }
@@ -57,22 +57,52 @@
         /* Layout Khusus */
         .two-col { display: flex; gap: 30px; margin-bottom: 15px; }
         .section-title { font-weight: bold; margin-bottom: 10px; margin-top: 20px; font-size: 14px; text-transform: uppercase; }
-        
-        /* Tanda Tangan */
-        .signature-area { margin-top: 20px; }
-        .sig-box { width: 100%; max-width: 350px; text-align: left; }
-        .canvas-container { position: relative; touch-action: none; margin-top: 5px; }
-        canvas { width: 100%; height: auto; max-height: 120px; border: 1px dashed #666; background: #fafafa; cursor: crosshair; display: block; }
-        .btn-clear { position: absolute; top: 5px; right: 5px; font-size: 11px; padding: 3px 8px; background: #ff4d4d; color: #fff; border: none; cursor: pointer; border-radius: 3px; z-index: 10;}
-        
+
+        /* ===== Tanda Tangan (RATA KIRI) ===== */
+        .signature-area { margin-top: 20px; text-align: left; }
+        .sig-box {
+            width: 100%;
+            max-width: 360px;
+            text-align: left;
+            margin-right: auto;   /* paksa blok TTD menempel kiri */
+            margin-left: 0;
+        }
+        .canvas-container {
+            position: relative;
+            touch-action: none;
+            margin-top: 5px;
+            margin-left: 0;
+            width: 100%;
+        }
+        canvas {
+            width: 100%; height: auto; max-height: 120px;
+            border: 1px dashed #666; background: #fafafa;
+            cursor: crosshair; display: block; margin-left: 0;
+        }
+        .btn-clear { position: absolute; top: 5px; right: 5px; font-size: 11px; padding: 3px 8px; background: #ff4d4d; color: #fff; border: none; cursor: pointer; border-radius: 3px; z-index: 10; }
+
         /* Upload File */
         .file-upload-wrapper { margin-top: 5px; font-size: 11px; display: flex; align-items: center; gap: 5px; color: #555; }
         .file-upload-wrapper input[type="file"] { font-size: 11px; max-width: 180px; }
 
-        /* Footer Tanda Tangan (Nama & Tanggal) */
-        .sig-footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 5px; font-size: 12px; }
-        .sig-footer .date-inline { display: flex; align-items: center; }
-        .sig-footer .date-inline input { width: 110px; font-size: 12px; margin-left: 5px; }
+        /* Footer Tanda Tangan — RATA KIRI */
+        .sig-footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;   /* tidak lagi space-between */
+            align-items: center;
+            gap: 10px;
+            margin-top: 5px;
+            font-size: 12px;
+            text-align: left;
+        }
+        .sig-footer .date-inline { display: inline-flex; align-items: center; gap: 4px; }
+        .sig-footer .date-inline input { width: 110px; font-size: 12px; margin-left: 2px; }
+
+        /* Blok Mengetahui — RATA KIRI */
+        .mengetahui-block { text-align: left; margin-top: 15px; }
+        .mengetahui-block .row { justify-content: flex-start; }
+        .mengetahui-block .sig-box { margin-right: auto; }
 
         /* Tombol Aksi */
         .action-buttons { display: flex; gap: 10px; margin-top: 30px; flex-wrap: wrap; }
@@ -82,7 +112,7 @@
         .btn-print { background: #007bff; color: #fff; }
         .btn-print:hover { background: #0056b3; }
 
-        /* Responsif Mobile (Layar) */
+        /* Responsif Mobile */
         @media (max-width: 768px) {
             .container { padding: 15px; }
             .row { flex-direction: column; align-items: stretch; margin-bottom: 12px; }
@@ -93,39 +123,28 @@
             .checkbox-group { flex-direction: column; gap: 5px; }
             .sig-box { max-width: 100%; }
             .sig-footer { flex-direction: column; align-items: flex-start; gap: 5px; }
-            input[type="text"], input[type="date"], input[type="number"] { font-size: 16px; } 
+            input[type="text"], input[type="date"], input[type="number"] { font-size: 16px; }
         }
 
         /* ========================================================
            CSS KHUSUS CETAK / SIMPAN PDF (A4 PRESISI 1 HALAMAN)
            ======================================================== */
         @media print {
-            @page { 
-                size: A4 portrait; 
-                margin: 10mm 15mm; 
-            }
-            
-            body { 
-                background: #fff !important; 
-                padding: 0 !important; 
-                margin: 0 !important; 
-                font-size: 11px !important; 
+            @page { size: A4 portrait; margin: 10mm 15mm; }
+
+            body {
+                background: #fff !important; padding: 0 !important; margin: 0 !important;
+                font-size: 11px !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            .container { 
-                box-shadow: none !important; 
-                margin: 0 !important; 
-                padding: 0 !important; 
-                width: 100% !important; 
-                max-width: 100% !important; 
-                border-radius: 0;
+            .container {
+                box-shadow: none !important; margin: 0 !important; padding: 0 !important;
+                width: 100% !important; max-width: 100% !important; border-radius: 0;
             }
 
             /* Sembunyikan elemen UI */
-            .tabs, .action-buttons, .btn-clear, .file-upload-wrapper { 
-                display: none !important; 
-            }
+            .tabs, .action-buttons, .btn-clear, .file-upload-wrapper { display: none !important; }
             .form-section { display: none !important; }
             .form-section.active { display: block !important; }
 
@@ -138,89 +157,94 @@
             .section-title { font-size: 12px !important; margin-top: 8px !important; margin-bottom: 3px !important; }
 
             /* Baris Form dan Input */
-            .row { 
-                display: flex !important; 
-                flex-direction: row !important; 
-                align-items: flex-end !important; 
-                margin-bottom: 3px !important; 
+            .row {
+                display: flex !important; flex-direction: row !important;
+                align-items: flex-end !important; justify-content: flex-start !important;
+                margin-bottom: 3px !important;
             }
             .label { width: 200px !important; font-size: 11px !important; }
             .colon { width: 15px !important; font-size: 11px !important; }
-            
-            input[type="text"], input[type="number"] { 
-                border: none !important; 
-                border-bottom: 1px dotted #000 !important; 
-                font-size: 11px !important; 
-                padding: 0 2px !important; 
-                background: transparent !important; 
-                width: 100% !important;
-                height: 18px !important;
+
+            input[type="text"], input[type="number"] {
+                border: none !important; border-bottom: 1px dotted #000 !important;
+                font-size: 11px !important; padding: 0 2px !important;
+                background: transparent !important; width: 100% !important; height: 18px !important;
             }
-            
+
             /* Khusus Input Tanggal di Print */
             input[type="date"] {
-                border: none !important;
-                font-size: 11px !important;
-                background: transparent !important;
-                padding: 0 !important;
+                border: none !important; font-size: 11px !important;
+                background: transparent !important; padding: 0 !important;
                 width: 100px !important;
             }
             input[type="date"]::-webkit-calendar-picker-indicator { display: none !important; }
 
-            textarea { 
-                border: 1px dotted #000 !important; 
-                font-size: 11px !important; 
-                min-height: 30px !important;
-                padding: 2px !important;
+            textarea {
+                border: 1px dotted #000 !important; font-size: 11px !important;
+                min-height: 30px !important; padding: 2px !important;
             }
 
-            /* Locked Sections di Print (Tetap Tampil Tapi Abu-abu) */
+            /* Locked Sections di Print */
             .locked-area { opacity: 1 !important; }
             .locked-area input, .locked-area textarea { border-bottom: 1px dotted #000 !important; background: transparent !important; }
 
             /* Checkbox */
             .checkbox-group { margin-bottom: 3px !important; gap: 5px !important; }
             .checkbox-item { font-size: 11px !important; margin-bottom: 2px !important; }
-            input[type="checkbox"] { 
-                width: 12px !important; 
-                height: 12px !important; 
-                margin-right: 5px !important; 
-            }
+            input[type="checkbox"] { width: 12px !important; height: 12px !important; margin-right: 5px !important; }
 
             /* Layout 2 Kolom */
-            .two-col { 
-                display: flex !important; 
-                flex-direction: row !important; 
-                gap: 20px !important; 
-                margin-bottom: 3px !important; 
+            .two-col {
+                display: flex !important; flex-direction: row !important;
+                gap: 20px !important; margin-bottom: 3px !important;
             }
 
-            /* Tanda Tangan */
-            .signature-area { margin-top: 8px !important; }
-            .sig-box { max-width: 100% !important; width: 100% !important; }
-            .canvas-container { 
-                border: 1px dashed #666 !important; 
+            /* ====== Tanda Tangan di Print — RATA KIRI ====== */
+            .signature-area { margin-top: 8px !important; text-align: left !important; }
+
+            .sig-box {
+                max-width: 320px !important;
+                width: 100% !important;
+                margin-left: 0 !important;
+                margin-right: auto !important;   /* kunci: menempel kiri */
+                text-align: left !important;
+            }
+            .canvas-container {
+                border: 1px dashed #666 !important;
                 margin-top: 2px !important;
                 margin-bottom: 2px !important;
+                margin-left: 0 !important;
+                width: 240px !important;         /* ukuran fixed, tidak melebar */
+                max-width: 100% !important;
             }
-            canvas { 
-                max-height: 80px !important; 
-                width: 100% !important;
-                height: auto !important;
+            canvas {
+                width: 240px !important;         /* 240 x 80 = rasio 3:1 */
+                height: 80px !important;
+                max-height: 80px !important;
                 border: none !important;
+                margin-left: 0 !important;
+                display: block !important;
             }
             .locked-canvas canvas { border: 1px dashed #666 !important; }
-            
-            /* Footer TTD (Nama & Tanggal) */
-            .sig-footer { 
-                display: flex !important; 
-                justify-content: space-between !important; 
-                align-items: flex-end !important; 
-                font-size: 10px !important; 
-                margin-top: 2px !important; 
+
+            /* Footer TTD (Nama & Tanggal) — RATA KIRI */
+            .sig-footer {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                justify-content: flex-start !important;
+                align-items: center !important;
+                gap: 8px !important;
+                font-size: 10px !important;
+                margin-top: 2px !important;
+                text-align: left !important;
             }
-            .sig-footer input { width: 100px !important; height: 15px !important; font-size: 10px !important; border: none !important; }
-            
+            .sig-footer input { width: 90px !important; height: 15px !important; font-size: 10px !important; border: none !important; }
+
+            /* Blok Mengetahui — RATA KIRI */
+            .mengetahui-block { text-align: left !important; }
+            .mengetahui-block .row { justify-content: flex-start !important; width: 300px !important; }
+            .mengetahui-block .sig-box { margin-right: auto !important; }
+
             p { margin: 0; padding: 0; }
             div { page-break-inside: avoid; }
         }
@@ -243,7 +267,6 @@
         <div class="form-title">FORMULIR PERMOHONAN CUTI / IZIN PEGAWAI</div>
 
         <form id="cutiForm">
-            <!-- Bagian Pemohon (Bisa diisi) -->
             <div class="section-title">DATA PEGAWAI</div>
             <div class="row"><div class="label">1. Nama Lengkap</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_nama" required></div></div>
             <div class="row"><div class="label">2. Jabatan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_jabatan" required></div></div>
@@ -284,7 +307,7 @@
             <div class="row"><div class="label">Nama</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_pengganti_nama"></div></div>
             <div class="row"><div class="label">Jabatan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_pengganti_jabatan"></div></div>
 
-            <!-- Bagian Terkunci (Locked Area) -->
+            <!-- Bagian Terkunci -->
             <div class="locked-area">
                 <div class="two-col">
                     <div class="col">
@@ -313,14 +336,13 @@
                 <div class="row"><div class="label">Sisa Cuti Tahun Sebelumnya</div><div class="colon">:</div><div class="input-wrapper"><input type="number" name="c_sisa_lalu" style="width: 80px; display:inline-block;" disabled> hari</div></div>
             </div>
 
-            <!-- Tanda Tangan Pemohon -->
+            <!-- Tanda Tangan Pemohon — RATA KIRI -->
             <div class="signature-area">
                 <div class="section-title" style="margin-top: 0;">Tanda Tangan Pemohon:</div>
-                
+
                 <div class="sig-box">
-                    <!-- Field Nama di atas -->
                     <input type="text" name="c_ttd_nama" placeholder="Ketik Nama Lengkap..." required style="border-bottom: 1px solid #000; margin-bottom: 5px; font-weight: bold;">
-                    
+
                     <div class="canvas-container">
                         <canvas id="canvas-cuti-pemohon" width="600" height="200"></canvas>
                         <button type="button" class="btn-clear" onclick="clearCanvas('canvas-cuti-pemohon')">Hapus</button>
@@ -330,7 +352,7 @@
                         <input type="file" accept="image/png, image/jpeg" onchange="uploadSig(event, 'canvas-cuti-pemohon')">
                     </div>
 
-                    <!-- Tanggal sejajar dengan tulisan -->
+                    <!-- Tanggal sejajar kiri -->
                     <div class="sig-footer">
                         <span>(Nama Lengkap & Tanggal)</span>
                         <span class="date-inline">Tanggal: <input type="date" name="c_ttd_tanggal" required></span>
@@ -362,22 +384,22 @@
             <div class="section-title">II. RINCIAN PENUGASAN</div>
             <div class="row"><div class="label">1. Tujuan Penugasan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_tujuan" required></div></div>
             <div class="row"><div class="label">2. Lokasi / Tempat</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_lokasi" required></div></div>
-            <div class="row"><div class="label">3. Waktu Pelaksanaan</div><div class="colon">:</div><div class="input-wrapper" style="display: flex; align-items: center;"><input type="date" name="t_mulai" required> <span style="margin: 0 10px;">s.d</span> <input type="date" name="t_selesai" required></div></div>
+            <div class="row"><div class="label">3. Waktu Pelaksanaan</div><div class="colon">:</div><div class="input-wrapper" style="display: flex; align-items: center; justify-content: flex-start; gap: 8px;"><input type="date" name="t_mulai" required> <span>s.d</span> <input type="date" name="t_selesai" required></div></div>
             <div class="row"><div class="label">4. Keterangan Tambahan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_keterangan"></div></div>
 
             <div class="section-title">III. PENANGGUNG JAWAB / PEMBERI TUGAS</div>
             <div class="row"><div class="label">Nama</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_pemberi_nama" required></div></div>
             <div class="row"><div class="label">Jabatan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_pemberi_jabatan" required></div></div>
 
-            <!-- Bagian Terkunci (Locked Area) -->
+            <!-- Bagian Terkunci -->
             <div class="locked-area">
                 <div class="section-title">IV. PERSETUJUAN</div>
                 <div class="two-col">
                     <!-- Kolom Kiri: Pemberi Tugas -->
                     <div class="col">
                         <div class="row"><div class="label" style="width: 100px; font-weight: normal;">Pemberi Tugas</div></div>
-                        
-                        <div class="sig-box" style="max-width: 100%;">
+
+                        <div class="sig-box">
                             <input type="text" name="t_nama_pemberi_tugas" placeholder="Ketik Nama..." disabled style="border-bottom: 1px solid #000; margin-bottom: 5px; font-weight: bold;">
                             <div class="canvas-container locked-canvas">
                                 <canvas id="canvas-tugas-pemberi" width="600" height="200"></canvas>
@@ -389,12 +411,12 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <!-- Kolom Kanan: Pegawai yang Ditugaskan -->
                     <div class="col">
                         <div class="row"><div class="label" style="width: 150px; font-weight: normal;">Pegawai yang Ditugaskan</div></div>
-                        
-                        <div class="sig-box" style="max-width: 100%;">
+
+                        <div class="sig-box">
                             <input type="text" name="t_nama_pegawai_ditugaskan" placeholder="Ketik Nama..." disabled style="border-bottom: 1px solid #000; margin-bottom: 5px; font-weight: bold;">
                             <div class="canvas-container locked-canvas">
                                 <canvas id="canvas-tugas-pegawai" width="600" height="200"></canvas>
@@ -407,17 +429,16 @@
                     </div>
                 </div>
 
-                <!-- Bagian Mengetahui -->
-                <div style="margin-top: 15px;">
-                    <!-- Tanggal -->
-                    <div class="row" style="margin-bottom: 5px; width: 300px;">
+                <!-- Bagian Mengetahui — RATA KIRI -->
+                <div class="mengetahui-block">
+                    <div class="row" style="margin-bottom: 5px; width: 300px; justify-content: flex-start;">
                         <div class="label" style="width: 70px; font-weight: normal;">Tanggal</div>
                         <div class="colon">:</div>
                         <div class="input-wrapper"><input type="date" name="t_tanggal_mengetahui" disabled></div>
                     </div>
-                    
+
                     <p style="margin-bottom: 5px;">Mengetahui,</p>
-                    
+
                     <div class="sig-box">
                         <input type="text" name="t_nama_mengetahui" placeholder="Ketik Nama & Jabatan..." disabled style="border-bottom: 1px solid #000; margin-bottom: 5px; font-weight: bold;">
                         <div class="canvas-container locked-canvas">
@@ -445,19 +466,17 @@
 </div>
 
 <script>
-    // GANTI URL DI BAWAH INI DENGAN URL DEPLOY DARI GOOGLE APPS SCRIPT ANDA
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyBLbVbeEYtl-RC-eFZ3dp96bbo1RWZG2uWO8cmHIRuU0jVBcmEzfvXE5fky3xB2J3cQA/exec";
 
     // Tab Logic
     function switchTab(tabId, element) {
         document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
         document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
-        
         document.getElementById('form-' + tabId).classList.add('active');
         element.classList.add('active');
     }
 
-    // --- Fitur Tanda Tangan Digital (Canvas) ---
+    // --- Tanda Tangan Digital (Canvas) ---
     const canvases = {};
     const canvasConfigs = [
         { id: 'canvas-cuti-pemohon', locked: false },
@@ -470,39 +489,27 @@
         const canvas = document.getElementById(id);
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
-        
-        ctx.lineWidth = 3;
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = '#000';
-
+        ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = '#000';
         let isDrawing = false;
 
         function getPos(e) {
             const rect = canvas.getBoundingClientRect();
             const scaleX = canvas.width / rect.width;
             const scaleY = canvas.height / rect.height;
-            
             const clientX = e.touches ? e.touches[0].clientX : e.clientX;
             const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-            
-            return {
-                x: (clientX - rect.left) * scaleX,
-                y: (clientY - rect.top) * scaleY
-            };
+            return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
         }
 
-        // Hanya pasang event listener jika canvas tidak dikunci
         if (!isLocked) {
             canvas.addEventListener('mousedown', (e) => { isDrawing = true; ctx.beginPath(); ctx.moveTo(getPos(e).x, getPos(e).y); });
             canvas.addEventListener('mousemove', (e) => { if (isDrawing) { ctx.lineTo(getPos(e).x, getPos(e).y); ctx.stroke(); } });
             canvas.addEventListener('mouseup', () => { isDrawing = false; });
             canvas.addEventListener('mouseout', () => { isDrawing = false; });
-
             canvas.addEventListener('touchstart', (e) => { e.preventDefault(); isDrawing = true; ctx.beginPath(); ctx.moveTo(getPos(e).x, getPos(e).y); }, {passive: false});
             canvas.addEventListener('touchmove', (e) => { e.preventDefault(); if (isDrawing) { ctx.lineTo(getPos(e).x, getPos(e).y); ctx.stroke(); } }, {passive: false});
             canvas.addEventListener('touchend', (e) => { e.preventDefault(); isDrawing = false; });
         }
-
         canvases[id] = canvas;
     }
 
@@ -512,25 +519,21 @@
         ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
 
-    // --- Fitur Upload Tanda Tangan Gambar ---
     function uploadSig(event, canvasId) {
         const file = event.target.files[0];
         if (!file) return;
-        
         const reader = new FileReader();
         reader.onload = function(e) {
             const img = new Image();
             img.onload = function() {
                 const canvas = document.getElementById(canvasId);
                 const ctx = canvas.getContext('2d');
-                ctx.clearRect(0, 0, canvas.width, canvas.height); 
-                
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
                 const hRatio = canvas.width / img.width;
                 const vRatio = canvas.height / img.height;
                 const ratio  = Math.min(hRatio, vRatio);
                 const centerShift_x = (canvas.width - img.width * ratio) / 2;
-                const centerShift_y = (canvas.height - img.height * ratio) / 2;  
-                
+                const centerShift_y = (canvas.height - img.height * ratio) / 2;
                 ctx.drawImage(img, 0, 0, img.width, img.height,
                               centerShift_x, centerShift_y, img.width * ratio, img.height * ratio);
             }
@@ -539,23 +542,21 @@
         reader.readAsDataURL(file);
     }
 
-    // Inisialisasi canvas
     window.addEventListener('load', () => {
         canvasConfigs.forEach(cfg => initCanvas(cfg.id, cfg.locked));
     });
 
-    // --- Fitur Cetak / PDF ---
+    // --- Cetak ---
     function printForm(tabId) {
         const activeTab = document.getElementById('form-' + tabId);
         if(!activeTab.classList.contains('active')){
             document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
             activeTab.classList.add('active');
         }
-        // Beri jeda sedikit agar render selesai sebelum print
         setTimeout(() => { window.print(); }, 300);
     }
 
-    // --- Logika Submit Data ---
+    // --- Submit ---
     function getCheckboxValues(form, name) {
         return Array.from(form.querySelectorAll(`input[name="${name}"]:checked`)).map(cb => cb.value).join(', ');
     }
@@ -564,22 +565,15 @@
         e.preventDefault();
         const form = e.target;
         const formData = new FormData(form);
-        
         const data = {
             tipe: 'cuti',
-            nama: formData.get('c_nama'),
-            jabatan: formData.get('c_jabatan'),
-            unit: formData.get('c_unit'),
-            hp: formData.get('c_hp'),
-            alamat: formData.get('c_alamat'),
+            nama: formData.get('c_nama'), jabatan: formData.get('c_jabatan'),
+            unit: formData.get('c_unit'), hp: formData.get('c_hp'), alamat: formData.get('c_alamat'),
             jenis: getCheckboxValues(form, 'c_jenis'),
-            mulai: formData.get('c_mulai'),
-            selesai: formData.get('c_selesai'),
-            total: formData.get('c_total'),
-            alasan: formData.get('c_alasan'),
+            mulai: formData.get('c_mulai'), selesai: formData.get('c_selesai'),
+            total: formData.get('c_total'), alasan: formData.get('c_alasan'),
             pengganti_nama: formData.get('c_pengganti_nama'),
             pengganti_jabatan: formData.get('c_pengganti_jabatan'),
-            // Bagian terkunci akan bernilai null, backend bisa menanganinya
             atasan_setuju: getCheckboxValues(form, 'c_atasan_setuju'),
             atasan_alasan: formData.get('c_atasan_alasan'),
             atasan_nama: formData.get('c_atasan_nama'),
@@ -591,45 +585,34 @@
             ttd_tanggal: formData.get('c_ttd_tanggal'),
             sig_pemohon: canvases['canvas-cuti-pemohon'].toDataURL('image/png')
         };
-
-        submitData(data, form, 'cuti');
+        submitData(data, form);
     });
 
     document.getElementById('tugasForm').addEventListener('submit', function(e) {
         e.preventDefault();
         const form = e.target;
         const formData = new FormData(form);
-        
         const data = {
             tipe: 'tugas',
-            nama: formData.get('t_nama'),
-            jabatan: formData.get('t_jabatan'),
-            unit: formData.get('t_unit'),
-            tujuan: formData.get('t_tujuan'),
-            lokasi: formData.get('t_lokasi'),
-            mulai: formData.get('t_mulai'),
-            selesai: formData.get('t_selesai'),
-            keterangan: formData.get('t_keterangan'),
+            nama: formData.get('t_nama'), jabatan: formData.get('t_jabatan'),
+            unit: formData.get('t_unit'), tujuan: formData.get('t_tujuan'),
+            lokasi: formData.get('t_lokasi'), mulai: formData.get('t_mulai'),
+            selesai: formData.get('t_selesai'), keterangan: formData.get('t_keterangan'),
             pemberi_nama: formData.get('t_pemberi_nama'),
             pemberi_jabatan: formData.get('t_pemberi_jabatan'),
-            
-            // Bagian terkunci akan bernilai null
             nama_pemberi_tugas: formData.get('t_nama_pemberi_tugas'),
             nama_pegawai_ditugaskan: formData.get('t_nama_pegawai_ditugaskan'),
             tanggal_pemberi: formData.get('t_tanggal_pemberi'),
             tanggal_mengetahui: formData.get('t_tanggal_mengetahui'),
             nama_mengetahui: formData.get('t_nama_mengetahui'),
-            
-            // Canvas terkunci akan menghasilkan gambar kosong
             sig_pemberi: canvases['canvas-tugas-pemberi'].toDataURL('image/png'),
             sig_pegawai: canvases['canvas-tugas-pegawai'].toDataURL('image/png'),
             sig_mengetahui: canvases['canvas-tugas-mengetahui'].toDataURL('image/png')
         };
-
-        submitData(data, form, 'tugas');
+        submitData(data, form);
     });
 
-    function submitData(data, formElement, tipe) {
+    function submitData(data, formElement) {
         const btn = formElement.querySelector('.btn-submit');
         const originalText = btn.innerText;
         btn.disabled = true;
@@ -637,8 +620,8 @@
 
         fetch(GAS_URL, {
             method: 'POST',
-            mode: 'no-cors', 
-            headers: { 'Content-Type': 'text/plain' }, 
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain' },
             body: JSON.stringify(data)
         }).then(() => {
             alert('Data berhasil dikirim & disinkronkan ke Spreadsheet!');
@@ -654,4 +637,4 @@
     }
 </script>
 </body>
-</html>
+</html>  
