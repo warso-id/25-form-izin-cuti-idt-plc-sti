@@ -56,6 +56,12 @@
         .locked-area input, .locked-area textarea { background-color: #f9f9f9; border-bottom: 1px solid #ccc; }
         .locked-area input[type="checkbox"] { opacity: 0.5; }
         .locked-canvas { pointer-events: none; background-color: #f0f0f0; }
+        .workflow-locked { pointer-events: none; opacity: 0.55; }
+        .workflow-stage-button { margin-top: 8px; }
+        .workflow-signature { margin-top: 8px; }
+        .workflow-signature canvas { width: 100%; max-width: 240px; height: 80px; }
+        .workflow-signature .file-upload-wrapper { flex-wrap: wrap; }
+        .btn:disabled { opacity: .55; cursor: not-allowed; }
 
         /* Checkbox Group */
         .checkbox-group { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px; }
@@ -301,37 +307,66 @@
             <div class="row"><div class="label">Nama</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_pengganti_nama"></div></div>
             <div class="row"><div class="label">Jabatan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_pengganti_jabatan"></div></div>
 
-            <!-- Bagian Terkunci -->
-            <div class="locked-area">
-                <div class="two-col">
-                    <div class="col">
-                        <div class="section-title">PERSETUJUAN ATASAN LANGSUNG</div>
-                        <div class="checkbox-group" style="gap: 15px;">
-                            <label class="checkbox-item"><input type="checkbox" name="c_atasan_setuju" value="Disetujui" disabled> Disetujui</label>
-                            <label class="checkbox-item"><input type="checkbox" name="c_atasan_setuju" value="Tidak Disetujui" disabled> Tidak Disetujui</label>
-                        </div>
-                        <div class="row"><div class="label" style="width: 180px; font-weight: normal;">Alasan penolakan (jika ada):</div></div>
-                        <div class="input-wrapper" style="margin-top: 5px;"><input type="text" name="c_atasan_alasan" disabled></div>
-                        <div class="row" style="margin-top: 15px;"><div class="label" style="width: 120px;">Nama dan Paraf:</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_atasan_nama" disabled></div></div>
+            <!-- Tahap 1: Persetujuan Atasan Langsung -->
+            <div class="two-col">
+                <div class="col" id="cuti-atasan-stage">
+                    <div class="section-title">PERSETUJUAN ATASAN LANGSUNG</div>
+                    <div class="checkbox-group" style="gap: 15px;">
+                        <label class="checkbox-item"><input type="checkbox" name="c_atasan_setuju" value="Disetujui"> Disetujui</label>
+                        <label class="checkbox-item"><input type="checkbox" name="c_atasan_setuju" value="Tidak Disetujui"> Tidak Disetujui</label>
                     </div>
-                    <div class="col">
-                        <div class="section-title">• DIKETAHUI BAGIAN SDM</div>
-                        <div class="checkbox-group" style="gap: 15px;">
-                            <label class="checkbox-item"><input type="checkbox" name="c_sdm_setuju" value="Disetujui" disabled> Disetujui</label>
-                            <label class="checkbox-item"><input type="checkbox" name="c_sdm_setuju" value="Tidak Disetujui" disabled> Tidak Disetujui</label>
+                    <div class="row"><div class="label" style="width: 180px; font-weight: normal;">Alasan penolakan (jika ada):</div></div>
+                    <div class="input-wrapper" style="margin-top: 5px;"><input type="text" name="c_atasan_alasan"></div>
+                    <div class="row" style="margin-top: 15px;"><div class="label" style="width: 120px;">Nama dan Paraf:</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_atasan_nama"></div></div>
+                    <div class="workflow-signature">
+                        <div class="canvas-container">
+                            <canvas id="canvas-cuti-atasan" width="600" height="200"></canvas>
+                            <button type="button" class="btn-clear" onclick="clearCanvas('canvas-cuti-atasan')">Hapus</button>
                         </div>
-                        <div class="row"><div class="label" style="width: 120px; font-weight: normal;">Tanggal & Paraf:</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_sdm_tanggal" disabled></div></div>
-                        <p style="margin-top: 10px; font-weight: bold; font-style: italic; font-size: 13px;">Kepala Bagian SDM Universitas Prof. Dr. Moestopo (Beragama)</p>
+                        <div class="file-upload-wrapper">
+                            <label>Atau Upload Paraf (JPG/PNG):</label>
+                            <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onchange="uploadSig(event, 'canvas-cuti-atasan')">
+                        </div>
+                    </div>
+                    <div class="action-buttons workflow-stage-button">
+                        <button type="button" class="btn btn-wa" onclick="sendStageToWA('cuti','atasan')">Kirim ke Atasan Langsung via WhatsApp</button>
                     </div>
                 </div>
 
+                <!-- Tahap 3: Diketahui Bagian SDM -->
+                <div class="col workflow-locked" id="cuti-sdm-stage">
+                    <div class="section-title">• DIKETAHUI BAGIAN SDM</div>
+                    <div class="checkbox-group" style="gap: 15px;">
+                        <label class="checkbox-item"><input type="checkbox" name="c_sdm_setuju" value="Disetujui"> Disetujui</label>
+                        <label class="checkbox-item"><input type="checkbox" name="c_sdm_setuju" value="Tidak Disetujui"> Tidak Disetujui</label>
+                    </div>
+                    <div class="row"><div class="label" style="width: 120px; font-weight: normal;">Tanggal & Paraf:</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_sdm_tanggal" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10"></div></div>
+                    <div class="workflow-signature">
+                        <div class="canvas-container">
+                            <canvas id="canvas-cuti-sdm" width="600" height="200"></canvas>
+                            <button type="button" class="btn-clear" onclick="clearCanvas('canvas-cuti-sdm')">Hapus</button>
+                        </div>
+                        <div class="file-upload-wrapper">
+                            <label>Atau Upload Paraf (JPG/PNG):</label>
+                            <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onchange="uploadSig(event, 'canvas-cuti-sdm')">
+                        </div>
+                    </div>
+                    <p style="margin-top: 10px; font-weight: bold; font-style: italic; font-size: 13px;">Kepala Bagian SDM Universitas Prof. Dr. Moestopo (Beragama)</p>
+                    <div class="action-buttons workflow-stage-button">
+                        <button type="button" class="btn btn-wa" onclick="sendStageToWA('cuti','sdm')">Kirim ke Bagian SDM via WhatsApp</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tahap 2: Catatan Bagian Kepegawaian -->
+            <div class="workflow-locked" id="cuti-kepegawaian-stage">
                 <div class="section-title">CATATAN BAGIAN KEPEGAWAIAN</div>
                 <div class="row">
                     <div class="label">Sisa Cuti Tahun Berjalan</div>
                     <div class="colon">:</div>
                     <div class="input-wrapper">
                         <div class="inline-field">
-                            <input type="number" name="c_sisa_berjalan" class="num-inline" disabled>
+                            <input type="number" name="c_sisa_berjalan" class="num-inline" min="0">
                             <span>hari</span>
                         </div>
                     </div>
@@ -341,10 +376,13 @@
                     <div class="colon">:</div>
                     <div class="input-wrapper">
                         <div class="inline-field">
-                            <input type="number" name="c_sisa_lalu" class="num-inline" disabled>
+                            <input type="number" name="c_sisa_lalu" class="num-inline" min="0">
                             <span>hari</span>
                         </div>
                     </div>
+                </div>
+                <div class="action-buttons workflow-stage-button">
+                    <button type="button" class="btn btn-wa" onclick="sendStageToWA('cuti','kepegawaian')">Kirim ke Bagian Kepegawaian via WhatsApp</button>
                 </div>
             </div>
 
@@ -373,9 +411,8 @@
             </div>
 
             <div class="action-buttons">
-                <button type="submit" class="btn btn-submit">Kirim Data</button>
-                <button type="button" class="btn btn-print" onclick="printForm('cuti')">Cetak (Print)</button>
-                <button type="button" class="btn btn-wa" onclick="sendToWA('cuti')">Kirim ke WA</button>
+                <button type="submit" class="btn btn-submit" disabled>Kirim Data</button>
+                <button type="button" class="btn btn-print" onclick="printForm('cuti')" disabled>Cetak (Print)</button>
             </div>
         </form>
     </div>
@@ -442,10 +479,13 @@
                             <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-pegawai')" style="display:none;">Hapus</button>
                         </div>
 
-                        <input type="text" name="t_nama_pegawai_ditugaskan" class="sig-name" placeholder="Ketik Nama..." disabled>
+                        <input type="text" name="t_nama_pegawai_ditugaskan" class="sig-name" placeholder="Ketik Nama...">
 
                         <div class="sig-footer">
                             <span>(Tanda tangan &amp; Nama Jelas)</span>
+                        </div>
+                        <div class="action-buttons workflow-stage-button">
+                            <button type="button" class="btn btn-wa" onclick="sendStageToWA('tugas','pegawai')">Kirim ke Pegawai yang Ditugaskan via WhatsApp</button>
                         </div>
                     </div>
                 </div>
@@ -453,12 +493,12 @@
 
             <!-- Bagian Mengetahui -->
             <div class="mengetahui-block">
-                <div class="locked-area">
+                <div class="locked-area workflow-locked" id="tugas-mengetahui-stage">
                     <div class="row" style="margin-bottom: 5px;">
                         <div class="label" style="width: 70px; font-weight: normal;">Tanggal</div>
                         <div class="colon">:</div>
                         <div class="input-wrapper">
-                            <input type="text" name="t_tanggal_mengetahui" class="date-input" placeholder="dd/mm/yyyy" disabled>
+                            <input type="text" name="t_tanggal_mengetahui" class="date-input" placeholder="dd/mm/yyyy">
                         </div>
                     </div>
                 </div>
@@ -471,10 +511,13 @@
                         <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-mengetahui')" style="display:none;">Hapus</button>
                     </div>
 
-                    <input type="text" name="t_nama_mengetahui" class="sig-name" placeholder="Ketik Nama & Jabatan..." disabled>
+                    <input type="text" name="t_nama_mengetahui" class="sig-name" placeholder="Ketik Nama & Jabatan...">
 
                     <div class="sig-footer">
                         <span style="display:block; width:100%; text-align:left; white-space:nowrap;">(Jabatan Atasan Langsung / Kepala Bagian SDM)</span>
+                    </div>
+                    <div class="action-buttons workflow-stage-button">
+                        <button type="button" class="btn btn-wa" onclick="sendStageToWA('tugas','mengetahui')">Kirim ke Tahap Mengetahui via WhatsApp</button>
                     </div>
                 </div>
             </div>
@@ -485,9 +528,8 @@
             </div>
 
             <div class="action-buttons">
-                <button type="submit" class="btn btn-submit">Kirim Data</button>
-                <button type="button" class="btn btn-print" onclick="printForm('tugas')">Cetak (Print)</button>
-                <button type="button" class="btn btn-wa" onclick="sendToWA('tugas')">Kirim ke WA</button>
+                <button type="submit" class="btn btn-submit" disabled>Kirim Data</button>
+                <button type="button" class="btn btn-print" onclick="printForm('tugas')" disabled>Cetak (Print)</button>
             </div>
         </form>
     </div>
@@ -499,10 +541,6 @@
     // ==========================================
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyBLbVbeEYtl-RC-eFZ3dp96bbo1RWZG2uWO8cmHIRuU0jVBcmEzfvXE5fky3xB2J3cQA/exec";
     
-    // GANTI NOMOR WA DI BAWAH INI (Awali dengan 62, tanpa + atau spasi)
-    // Contoh: 6281234567890
-    const ADMIN_WA_NUMBER = "6281234567890"; 
-
     function switchTab(tabId, element) {
         document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
         document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
@@ -565,6 +603,8 @@
     const canvases = {};
     const canvasConfigs = [
         { id: 'canvas-cuti-pemohon', locked: false },
+        { id: 'canvas-cuti-atasan', locked: false },
+        { id: 'canvas-cuti-sdm', locked: false },
         { id: 'canvas-tugas-pemberi', locked: false },
         { id: 'canvas-tugas-pegawai', locked: true },
         { id: 'canvas-tugas-mengetahui', locked: true }
@@ -621,6 +661,7 @@
                 const centerShift_y = (canvas.height - img.height * ratio) / 2;
                 ctx.drawImage(img, 0, 0, img.width, img.height,
                               centerShift_x, centerShift_y, img.width * ratio, img.height * ratio);
+                if (typeof refreshWorkflow === 'function') refreshWorkflow();
             }
             img.src = e.target.result;
         }
@@ -635,7 +676,8 @@
     }
 
     function getCanvasData(id) {
-        const canvas = canvases[id];
+        const canvas = canvases[id] || document.getElementById(id);
+        if (!canvas) return "";
         if (isCanvasBlank(canvas)) return "";
         return canvas.toDataURL('image/png');
     }
@@ -675,81 +717,201 @@
     }
 
     // ==========================================
-    // 2. FUNGSI KIRIM KE WHATSAPP
+    // 2. WORKFLOW BERTAHAP + WHATSAPP TANPA NOMOR ADMIN
     // ==========================================
-    function sendToWA(tipe) {
-        let text = "";
-        
-        if (tipe === 'cuti') {
-            const form = document.getElementById('cutiForm');
-            if (!validateDates(form)) return;
-            
-            const formData = new FormData(form);
-            const nama = formData.get('c_nama') || "-";
-            const jabatan = formData.get('c_jabatan') || "-";
-            const unit = formData.get('c_unit') || "-";
-            const jenis = getCheckboxValues(form, 'c_jenis') || "-";
-            const mulai = formData.get('c_mulai') || "-";
-            const selesai = formData.get('c_selesai') || "-";
-            const total = formData.get('c_total') || "-";
-            const alasan = formData.get('c_alasan') || "-";
-
-            text = `*PENGAJUAN CUTI / IZIN PEGAWAI*%0A` +
-                   `----------------------------------------%0A` +
-                   `*Nama:* ${nama}%0A` +
-                   `*Jabatan:* ${jabatan}%0A` +
-                   `*Unit:* ${unit}%0A` +
-                   `*Jenis Permohonan:* ${jenis}%0A` +
-                   `*Tanggal:* ${mulai} s.d ${selesai}%0A` +
-                   `*Total:* ${total} Hari%0A` +
-                   `*Alasan:* ${alasan}%0A` +
-                   `----------------------------------------%0A` +
-                   `_Pesan ini dikirim otomatis dari Formulir UPDM._%0A` +
-                   `_Mohon lampirkan file PDF (Cetak Formulir) jika diperlukan._`;
-
-        } else if (tipe === 'tugas') {
-            const form = document.getElementById('tugasForm');
-            if (!validateDates(form)) return;
-            
-            const formData = new FormData(form);
-            const nama = formData.get('t_nama') || "-";
-            const jabatan = formData.get('t_jabatan') || "-";
-            const unit = formData.get('t_unit') || "-";
-            const tujuan = formData.get('t_tujuan') || "-";
-            const lokasi = formData.get('t_lokasi') || "-";
-            const mulai = formData.get('t_mulai') || "-";
-            const selesai = formData.get('t_selesai') || "-";
-            const keterangan = formData.get('t_keterangan') || "-";
-
-            text = `*PENGAJUAN SURAT TUGAS INTERNAL*%0A` +
-                   `----------------------------------------%0A` +
-                   `*Nama Pegawai:* ${nama}%0A` +
-                   `*Jabatan:* ${jabatan}%0A` +
-                   `*Unit:* ${unit}%0A` +
-                   `*Tujuan Penugasan:* ${tujuan}%0A` +
-                   `*Lokasi:* ${lokasi}%0A` +
-                   `*Waktu:* ${mulai} s.d ${selesai}%0A` +
-                   `*Keterangan:* ${keterangan}%0A` +
-                   `----------------------------------------%0A` +
-                   `_Pesan ini dikirim otomatis dari Formulir UPDM._%0A` +
-                   `_Mohon lampirkan file PDF (Cetak Formulir) jika diperlukan._`;
-        }
-
-        // Ganti spasi dengan %20 agar aman di semua browser/device
-        const encodedText = text.replace(/ /g, "%20");
-        const waUrl = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodedText}`;
-        
-        // Buka WhatsApp di tab baru
-        window.open(waUrl, '_blank');
+    function fieldLabel(el) {
+        const labels = {
+            c_nama: 'Nama Lengkap', c_jabatan: 'Jabatan', c_unit: 'Unit / Bagian',
+            c_hp: 'No. HP / WA', c_alamat: 'Alamat', c_mulai: 'Mulai Cuti/Izin',
+            c_selesai: 'Selesai Cuti/Izin', c_total: 'Total Hari', c_alasan: 'Alasan Cuti/Izin',
+            c_pengganti_nama: 'Nama Pengganti', c_pengganti_jabatan: 'Jabatan Pengganti',
+            c_atasan_alasan: 'Alasan Penolakan Atasan', c_atasan_nama: 'Nama Atasan Langsung',
+            c_sdm_tanggal: 'Tanggal Persetujuan SDM', c_sisa_berjalan: 'Sisa Cuti Tahun Berjalan (hari)',
+            c_sisa_lalu: 'Sisa Cuti Tahun Sebelumnya (hari)', c_ttd_nama: 'Nama Pemohon',
+            c_ttd_tanggal: 'Tanggal Tanda Tangan',
+            t_nama: 'Nama Pegawai', t_jabatan: 'Jabatan', t_unit: 'Unit / Bagian',
+            t_tujuan: 'Tujuan Penugasan', t_lokasi: 'Lokasi / Tempat',
+            t_mulai: 'Tanggal Mulai Tugas', t_selesai: 'Tanggal Selesai Tugas',
+            t_keterangan: 'Keterangan Tambahan', t_pemberi_nama: 'Nama Pemberi Tugas',
+            t_pemberi_jabatan: 'Jabatan Pemberi Tugas', t_nama_pemberi_tugas: 'Nama Penandatangan Pemberi Tugas',
+            t_tanggal_pemberi: 'Tanggal Pemberi Tugas', t_nama_pegawai_ditugaskan: 'Pegawai yang Ditugaskan',
+            t_tanggal_mengetahui: 'Tanggal Mengetahui', t_nama_mengetahui: 'Nama & Jabatan yang Mengetahui'
+        };
+        return el.getAttribute('aria-label') || labels[el.name] || el.name || el.type || 'Data';
     }
 
-    // ==========================================
+    function makeWhatsAppMessage(form, stageTitle) {
+        const lines = [
+            '*FORMULIR UPDM - ' + stageTitle.toUpperCase() + '*',
+            '----------------------------------------'
+        ];
+        const seen = new Set();
+        Array.from(form.elements).forEach(el => {
+            if (!el.name || el.type === 'button' || el.type === 'submit' || el.type === 'file') return;
+            if (el.type === 'checkbox') {
+                if (seen.has(el.name)) return;
+                seen.add(el.name);
+                const vals = Array.from(form.querySelectorAll('input[name="' + CSS.escape(el.name) + '"]:checked')).map(x => x.value);
+                if (vals.length) lines.push(fieldLabel(el) + ': ' + vals.join(', '));
+                return;
+            }
+            if (el.type === 'radio') return;
+            const value = (el.value || '').trim();
+            if (value) lines.push(fieldLabel(el) + ': ' + value);
+        });
+
+        const signatureIds = form.id === 'cutiForm'
+            ? ['canvas-cuti-pemohon', 'canvas-cuti-atasan', 'canvas-cuti-sdm']
+            : ['canvas-tugas-pemberi', 'canvas-tugas-pegawai', 'canvas-tugas-mengetahui'];
+        signatureIds.forEach(id => {
+            if (getCanvasData(id)) lines.push('Paraf/TTD ' + id.replace('canvas-', '').replace(/-/g, ' ') + ': sudah terisi pada formulir.');
+        });
+
+        lines.push('----------------------------------------');
+        lines.push('Tautan formulir: ' + window.location.href);
+        lines.push('Catatan: pesan ini berisi ringkasan data formulir. Gambar paraf/TTD tidak dapat dilampirkan otomatis melalui tautan WhatsApp; bila diperlukan, lampirkan gambar/PDF secara manual.');
+        lines.push('_Dikirim melalui Formulir UPDM._');
+        return lines.join('\n');
+    }
+
+    function openWhatsAppDraft(form, stageTitle) {
+        const message = makeWhatsAppMessage(form, stageTitle);
+        const url = 'https://wa.me/?text=' + encodeURIComponent(message);
+        window.open(url, '_blank', 'noopener');
+    }
+
+    function hasSignature(id) {
+        return !!getCanvasData(id);
+    }
+
+    function exactlyOneChecked(form, name) {
+        return form.querySelectorAll('input[name="' + name + '"]:checked').length === 1;
+    }
+
+    function setStageLocked(id, locked) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('workflow-locked', locked);
+    }
+
+    function setFinalActions(formId, enabled) {
+        const form = document.getElementById(formId);
+        if (!form) return;
+        form.querySelector('.btn-submit').disabled = !enabled;
+        form.querySelector('.btn-print').disabled = !enabled;
+    }
+
+    function refreshWorkflow() {
+        const cuti = document.getElementById('cutiForm');
+        const atasanDone = exactlyOneChecked(cuti, 'c_atasan_setuju') &&
+            !!cuti.elements.c_atasan_nama.value.trim() &&
+            hasSignature('canvas-cuti-atasan');
+        const kepegawaianDone = cuti.elements.c_sisa_berjalan.value !== '' &&
+            cuti.elements.c_sisa_lalu.value !== '';
+        const sdmDone = exactlyOneChecked(cuti, 'c_sdm_setuju') &&
+            !!cuti.elements.c_sdm_tanggal.value.trim() &&
+            hasSignature('canvas-cuti-sdm');
+
+        setStageLocked('cuti-kepegawaian-stage', !atasanDone);
+        setStageLocked('cuti-sdm-stage', !(atasanDone && kepegawaianDone));
+        setFinalActions('cutiForm', atasanDone && kepegawaianDone && sdmDone);
+
+        const tugas = document.getElementById('tugasForm');
+        const pegawaiDone = !!tugas.elements.t_nama_pegawai_ditugaskan.value.trim();
+        const mengetahuiDone = !!tugas.elements.t_tanggal_mengetahui.value.trim() &&
+            !!tugas.elements.t_nama_mengetahui.value.trim();
+        setStageLocked('tugas-mengetahui-stage', !pegawaiDone);
+        setFinalActions('tugasForm', pegawaiDone && mengetahuiDone);
+    }
+
+    function sendStageToWA(tipe, tahap) {
+        const form = document.getElementById(tipe === 'cuti' ? 'cutiForm' : 'tugasForm');
+        if (!form) return;
+
+        if (tipe === 'cuti') {
+            if (tahap === 'atasan') {
+                if (!exactlyOneChecked(form, 'c_atasan_setuju') ||
+                    !form.elements.c_atasan_nama.value.trim() ||
+                    !hasSignature('canvas-cuti-atasan')) {
+                    alert('Lengkapi keputusan, nama, dan paraf Atasan Langsung sebelum mengirim.');
+                    return;
+                }
+                openWhatsAppDraft(form, 'Persetujuan Atasan Langsung');
+                setStageLocked('cuti-kepegawaian-stage', false);
+            } else if (tahap === 'kepegawaian') {
+                if (form.elements.c_sisa_berjalan.value === '' || form.elements.c_sisa_lalu.value === '') {
+                    alert('Lengkapi kedua data sisa cuti Bagian Kepegawaian.');
+                    return;
+                }
+                openWhatsAppDraft(form, 'Catatan Bagian Kepegawaian');
+                setStageLocked('cuti-sdm-stage', false);
+            } else if (tahap === 'sdm') {
+                if (!exactlyOneChecked(form, 'c_sdm_setuju') ||
+                    !form.elements.c_sdm_tanggal.value.trim() ||
+                    !hasSignature('canvas-cuti-sdm')) {
+                    alert('Lengkapi keputusan, tanggal, dan paraf Bagian SDM sebelum mengirim.');
+                    return;
+                }
+                openWhatsAppDraft(form, 'Diketahui Bagian SDM');
+            }
+        } else {
+            if (tahap === 'pegawai') {
+                if (!form.elements.t_nama_pegawai_ditugaskan.value.trim()) {
+                    alert('Isi nama Pegawai yang Ditugaskan terlebih dahulu.');
+                    form.elements.t_nama_pegawai_ditugaskan.focus();
+                    return;
+                }
+                openWhatsAppDraft(form, 'Pegawai yang Ditugaskan');
+                setStageLocked('tugas-mengetahui-stage', false);
+            } else if (tahap === 'mengetahui') {
+                if (!form.elements.t_tanggal_mengetahui.value.trim() ||
+                    !form.elements.t_nama_mengetahui.value.trim()) {
+                    alert('Lengkapi Tanggal serta Nama & Jabatan pada tahap Mengetahui.');
+                    return;
+                }
+                openWhatsAppDraft(form, 'Tahap Mengetahui');
+            }
+        }
+        refreshWorkflow();
+    }
+
+    // Checkbox keputusan hanya boleh memilih satu opsi per tahapan.
+    document.querySelectorAll('input[name="c_atasan_setuju"], input[name="c_sdm_setuju"]').forEach(cb => {
+        cb.addEventListener('change', function () {
+            if (this.checked) {
+                document.querySelectorAll('input[name="' + this.name + '"]').forEach(other => {
+                    if (other !== this) other.checked = false;
+                });
+            }
+            refreshWorkflow();
+        });
+    });
+
+    document.querySelectorAll('#cutiForm input, #cutiForm textarea, #tugasForm input, #tugasForm textarea').forEach(el => {
+        el.addEventListener('input', refreshWorkflow);
+        el.addEventListener('change', refreshWorkflow);
+    });
+
+    ['canvas-cuti-atasan', 'canvas-cuti-sdm'].forEach(id => {
+        const canvas = document.getElementById(id);
+        if (canvas) {
+            ['mouseup', 'touchend'].forEach(evt => canvas.addEventListener(evt, () => setTimeout(refreshWorkflow, 50)));
+        }
+    });
+
+    window.addEventListener('load', () => setTimeout(refreshWorkflow, 100));
+
     // 3. SUBMIT FORM KE SPREADSHEET
     // ==========================================
     document.getElementById('cutiForm').addEventListener('submit', function(e) {
         e.preventDefault();
         const form = e.target;
         if (!validateDates(form)) return;
+        refreshWorkflow();
+        if (form.querySelector('.btn-submit').disabled) {
+            alert('Selesaikan seluruh tahapan persetujuan terlebih dahulu.');
+            return;
+        }
 
         const formData = new FormData(form);
         const data = {
@@ -765,8 +927,10 @@
             atasan_setuju: getCheckboxValues(form, 'c_atasan_setuju'),
             atasan_alasan: formData.get('c_atasan_alasan'),
             atasan_nama: formData.get('c_atasan_nama'),
+            sig_atasan: getCanvasData('canvas-cuti-atasan'),
             sdm_setuju: getCheckboxValues(form, 'c_sdm_setuju'),
             sdm_tanggal: formData.get('c_sdm_tanggal'),
+            sig_sdm: getCanvasData('canvas-cuti-sdm'),
             sisa_berjalan: formData.get('c_sisa_berjalan'),
             sisa_lalu: formData.get('c_sisa_lalu'),
             ttd_nama: formData.get('c_ttd_nama'),
@@ -780,6 +944,11 @@
         e.preventDefault();
         const form = e.target;
         if (!validateDates(form)) return;
+        refreshWorkflow();
+        if (form.querySelector('.btn-submit').disabled) {
+            alert('Selesaikan seluruh tahapan Surat Tugas Internal terlebih dahulu.');
+            return;
+        }
 
         const formData = new FormData(form);
         const data = {
@@ -819,6 +988,8 @@
             alert('Data berhasil dikirim & disinkronkan ke Spreadsheet!');
             formElement.reset();
             canvasConfigs.forEach(cfg => clearCanvas(cfg.id));
+            formElement.querySelectorAll('input[type="file"]').forEach(file => file.value = '');
+            refreshWorkflow();
             btn.disabled = false;
             btn.innerText = originalText;
         }).catch(err => {
