@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+   <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -100,11 +100,11 @@
         .inline-field .num-inline { width: 60px !important; max-width: 60px !important; flex: 0 0 60px; display: inline-block !important; text-align: center; }
         .inline-field span { white-space: nowrap; }
 
-        /* ===== Blok Mengetahui (PERBAIKAN) ===== */
+        /* Blok Mengetahui */
         .mengetahui-block { text-align: left; margin-top: 15px; }
         .mengetahui-block .row { justify-content: flex-start; width: auto; }
-        .mengetahui-block .row .input-wrapper { flex: 0 0 auto; width: 120px; } /* Kunci lebar agar tidak memanjang */
-        .mengetahui-block .row input.date-input { width: 100% !important; } /* Penuhi wrapper */
+        .mengetahui-block .row .input-wrapper { flex: 0 0 auto; width: 120px; }
+        .mengetahui-block .row input.date-input { width: 100% !important; }
         .mengetahui-block .sig-box { margin-right: auto; }
 
         /* Tombol Aksi */
@@ -112,6 +112,7 @@
         .btn { flex: 1; padding: 12px; font-size: 15px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; text-align: center; transition: 0.3s; min-width: 150px; }
         .btn-submit { background: #28a745; color: #fff; }
         .btn-submit:hover { background: #218838; }
+        .btn-submit:disabled { background: #6c757d; cursor: not-allowed; }
         .btn-print { background: #007bff; color: #fff; }
         .btn-print:hover { background: #0056b3; }
 
@@ -133,7 +134,6 @@
             .inline-field .num-inline { width: 50px !important; max-width: 50px !important; flex: 0 0 50px; }
             input[type="text"], input[type="number"] { font-size: 16px; }
             input.sig-name { font-size: 16px; }
-            
             .mengetahui-block .row { flex-direction: row; align-items: center; width: auto; }
             .mengetahui-block .row .input-wrapper { width: 130px; }
         }
@@ -221,11 +221,11 @@
             .inline-field .num-inline { width: 40px !important; max-width: 40px !important; flex: 0 0 40px !important; }
             .inline-field span { white-space: nowrap !important; }
 
-            /* ===== Blok Mengetahui Print (PERBAIKAN) ===== */
+            /* Blok Mengetahui Print */
             .mengetahui-block { text-align: left !important; }
             .mengetahui-block .row { justify-content: flex-start !important; width: auto !important; }
-            .mengetahui-block .row .input-wrapper { flex: 0 0 auto !important; width: 90px !important; } /* Kunci lebar wrapper */
-            .mengetahui-block .row input.date-input { width: 100% !important; max-width: 100% !important; border-bottom: 1px dotted #000 !important; } /* Penuhi wrapper */
+            .mengetahui-block .row .input-wrapper { flex: 0 0 auto !important; width: 90px !important; }
+            .mengetahui-block .row input.date-input { width: 100% !important; max-width: 100% !important; border-bottom: 1px dotted #000 !important; }
             .mengetahui-block .sig-box { margin-right: auto !important; }
             .mengetahui-block .sig-footer { justify-content: flex-start !important; text-align: left !important; }
 
@@ -448,10 +448,9 @@
                 </div>
             </div>
 
-            <!-- Bagian Mengetahui (PERBAIKAN: Tanggal menempel ke titik dua) -->
+            <!-- Bagian Mengetahui -->
             <div class="mengetahui-block">
                 <div class="locked-area">
-                    <!-- Width: 300px dihapus agar menyesuaikan isi -->
                     <div class="row" style="margin-bottom: 5px;">
                         <div class="label" style="width: 70px; font-weight: normal;">Tanggal</div>
                         <div class="colon">:</div>
@@ -491,6 +490,9 @@
 </div>
 
 <script>
+    // ==========================================
+    // 1. GANTI URL DI BAWAH INI DENGAN URL DEPLOY ANDA
+    // ==========================================
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyBLbVbeEYtl-RC-eFZ3dp96bbo1RWZG2uWO8cmHIRuU0jVBcmEzfvXE5fky3xB2J3cQA/exec";
 
     function switchTab(tabId, element) {
@@ -500,6 +502,7 @@
         element.classList.add('active');
     }
 
+    // Mask Tanggal dd/mm/yyyy
     function applyDateMask(input) {
         input.addEventListener('input', function () {
             const digits = this.value.replace(/\D/g, '').slice(0, 8);
@@ -550,6 +553,7 @@
         return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
     }
 
+    // Fitur Canvas TTD
     const canvases = {};
     const canvasConfigs = [
         { id: 'canvas-cuti-pemohon', locked: false },
@@ -592,6 +596,7 @@
         ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
 
+    // Fungsi Menyimpan TTD Upload
     function uploadSig(event, canvasId) {
         const file = event.target.files[0];
         if (!file) return;
@@ -613,6 +618,21 @@
             img.src = e.target.result;
         }
         reader.readAsDataURL(file);
+    }
+
+    // Cek apakah Canvas kosong (tidak ditandatangani)
+    function isCanvasBlank(canvas) {
+        const blank = document.createElement('canvas');
+        blank.width = canvas.width;
+        blank.height = canvas.height;
+        return canvas.toDataURL() === blank.toDataURL();
+    }
+
+    // Ambil data Base64 Canvas
+    function getCanvasData(id) {
+        const canvas = canvases[id];
+        if (isCanvasBlank(canvas)) return ""; // Kirim kosong jika tidak digambar
+        return canvas.toDataURL('image/png');
     }
 
     window.addEventListener('load', () => {
@@ -649,6 +669,9 @@
         return true;
     }
 
+    // ==========================================
+    // SUBMIT FORM CUTI
+    // ==========================================
     document.getElementById('cutiForm').addEventListener('submit', function(e) {
         e.preventDefault();
         const form = e.target;
@@ -674,11 +697,14 @@
             sisa_lalu: formData.get('c_sisa_lalu'),
             ttd_nama: formData.get('c_ttd_nama'),
             ttd_tanggal: toISO(formData.get('c_ttd_tanggal')),
-            sig_pemohon: canvases['canvas-cuti-pemohon'].toDataURL('image/png')
+            sig_pemohon: getCanvasData('canvas-cuti-pemohon')
         };
         submitData(data, form);
     });
 
+    // ==========================================
+    // SUBMIT FORM TUGAS
+    // ==========================================
     document.getElementById('tugasForm').addEventListener('submit', function(e) {
         e.preventDefault();
         const form = e.target;
@@ -700,13 +726,16 @@
             tanggal_pemberi: toISO(formData.get('t_tanggal_pemberi')),
             tanggal_mengetahui: toISO(formData.get('t_tanggal_mengetahui')),
             nama_mengetahui: formData.get('t_nama_mengetahui'),
-            sig_pemberi: canvases['canvas-tugas-pemberi'].toDataURL('image/png'),
-            sig_pegawai: canvases['canvas-tugas-pegawai'].toDataURL('image/png'),
-            sig_mengetahui: canvases['canvas-tugas-mengetahui'].toDataURL('image/png')
+            sig_pemberi: getCanvasData('canvas-tugas-pemberi'),
+            sig_pegawai: getCanvasData('canvas-tugas-pegawai'),
+            sig_mengetahui: getCanvasData('canvas-tugas-mengetahui')
         };
         submitData(data, form);
     });
 
+    // ==========================================
+    // FUNGSI FETCH DATA KE GAS
+    // ==========================================
     function submitData(data, formElement) {
         const btn = formElement.querySelector('.btn-submit');
         const originalText = btn.innerText;
@@ -715,8 +744,8 @@
 
         fetch(GAS_URL, {
             method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain' },
+            mode: 'no-cors', // Wajib no-cors untuk Google Apps Script
+            headers: { 'Content-Type': 'text/plain' }, // Wajib text/plain agar tidak kena block CORS
             body: JSON.stringify(data)
         }).then(() => {
             alert('Data berhasil dikirim & disinkronkan ke Spreadsheet!');
