@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulir UPDM</title>
+    <style>
+        /* CSS Reset & Dasar */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Times New Roman', Times, serif; }
+        body { background-color: #f0f0f0; padding: 20px; color: #000; font-size: 14px; }
+        .container { max-width: 850px; margin: 0 auto; background: #fff; padding: 40px; box-shadow: 0 0 15px rgba(0,0,0,0.2); border-radius: 5px; }
+        
+        /* Tab Navigation (Sembunyi saat dicetak) */
+        .tabs { display: flex; margin-bottom: 20px; border-bottom: 2px solid #333; }
+        .tab { padding: 10px 20px; cursor: pointer; background: #e0e0e0; margin-right: 5px; border-radius: 5px 5px 0 0; font-weight: bold; font-size: 15px; }
+        .tab.active { background: #333; color: #fff; }
+        .form-section { display: none; }
+        .form-section.active { display: block; }
+
+        /* Kop Surat */
+        .kop-surat { width: 100%; margin-bottom: 20px; border-bottom: none; padding-bottom: 0; }
+        .kop-surat img { width: 100%; display: block; }
+
+        /* Judul Form */
+        .form-title { text-align: center; font-size: 16px; font-weight: bold; margin-bottom: 30px; text-transform: uppercase; }
+
+        /* Baris Form & Garis Titik-titik */
+        .row { display: flex; margin-bottom: 12px; align-items: flex-end; }
+        .label { width: 220px; font-weight: bold; font-size: 14px; }
+        .colon { width: 20px; text-align: center; }
+        .input-wrapper { flex: 1; position: relative; }
+        
+        /* Input Styles */
+        input[type="text"], input[type="date"], input[type="number"] {
+            width: 100%; border: none; border-bottom: 1px dotted #000; outline: none;
+            background: transparent; font-family: inherit; font-size: 14px; padding: 2px 5px;
+        }
+        input:focus { background: #f9f9f9; }
+        textarea {
+            width: 100%; border: 1px dotted #000; outline: none; background: transparent;
+            font-family: inherit; font-size: 14px; padding: 5px; resize: vertical; min-height: 60px;
+        }
+
+        /* Checkbox Group */
+        .checkbox-group { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+        .col-half { flex: 1; min-width: 250px; }
+        .checkbox-item { display: flex; align-items: center; cursor: pointer; font-size: 14px; margin-bottom: 5px; }
+        .checkbox-item input { margin-right: 8px; width: 16px; height: 16px; accent-color: #000; }
+
+        /* Layout Khusus */
+        .two-col { display: flex; gap: 30px; margin-bottom: 15px; }
+        .section-title { font-weight: bold; margin-bottom: 10px; margin-top: 20px; font-size: 14px; text-transform: uppercase; }
+        
+        /* Tanda Tangan */
+        .signature-area { margin-top: 20px; }
+        .sig-box { width: 300px; text-align: left; }
+        .canvas-container { border: 1px dashed #666; background: #fafafa; margin-top: 5px; position: relative; touch-action: none; }
+        canvas { width: 100%; height: 120px; cursor: crosshair; display: block; }
+        .btn-clear { position: absolute; top: 5px; right: 5px; font-size: 11px; padding: 3px 8px; background: #ff4d4d; color: #fff; border: none; cursor: pointer; border-radius: 3px; }
+
+        /* Tombol Aksi */
+        .action-buttons { display: flex; gap: 10px; margin-top: 30px; flex-wrap: wrap; }
+        .btn { flex: 1; padding: 12px; font-size: 15px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; text-align: center; transition: 0.3s; min-width: 150px; }
+        .btn-submit { background: #28a745; color: #fff; }
+        .btn-submit:hover { background: #218838; }
+        .btn-print { background: #007bff; color: #fff; }
+        .btn-print:hover { background: #0056b3; }
+        .btn-pdf { background: #dc3545; color: #fff; }
+        .btn-pdf:hover { background: #c82333; }
+
+        /* Responsif Mobile */
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            .row { flex-direction: column; align-items: stretch; margin-bottom: 15px; }
+            .label { width: 100%; margin-bottom: 5px; }
+            .colon { display: none; }
+            .input-wrapper { width: 100%; }
+            .two-col { flex-direction: column; gap: 15px; }
+            .checkbox-group { flex-direction: column; gap: 5px; }
+            .sig-box { width: 100%; }
+            input[type="text"], input[type="date"], input[type="number"] { font-size: 16px; } /* Mencegah zoom otomatis iOS */
+        }
+
+        /* CSS Khusus Cetak / PDF */
+        @media print {
+            body { background: #fff; padding: 0; margin: 0; font-size: 12px; }
+            .container { box-shadow: none; margin: 0; padding: 0; max-width: 100%; }
+            .tabs, .action-buttons, .btn-clear { display: none !important; }
+            .form-section { display: none; }
+            .form-section.active { display: block !important; }
+            .canvas-container { border: none; }
+            input[type="text"], input[type="date"], input[type="number"] { border-bottom: 1px dotted #000; }
+            textarea { border: 1px dotted #000; }
+            .row { margin-bottom: 8px; }
+            .signature-area { margin-top: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('cuti', this)">Formulir Cuti/Izin</div>
+        <div class="tab" onclick="switchTab('tugas', this)">Surat Tugas Internal</div>
+    </div>
+
+    <!-- FORM 1: CUTI / IZIN PEGAWAI -->
+    <div id="form-cuti" class="form-section active">
+        <div class="kop-surat">
+            <img src="https://i.imgur.com/IZqN8pb.png" alt="Kop Surat Yayasan Universitas Prof. Dr. Moestopo">
+        </div>
+
+        <div class="form-title">FORMULIR PERMOHONAN CUTI / IZIN PEGAWAI</div>
+
+        <form id="cutiForm">
+            <div class="section-title">DATA PEGAWAI</div>
+            <div class="row"><div class="label">1. Nama Lengkap</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_nama" required></div></div>
+            <div class="row"><div class="label">2. Jabatan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_jabatan" required></div></div>
+            <div class="row"><div class="label">3. Unit / Bagian</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_unit" required></div></div>
+            <div class="row"><div class="label">4. No. HP / WA</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_hp" required></div></div>
+            <div class="row"><div class="label">5. Alamat</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_alamat" required></div></div>
+
+            <div class="section-title">JENIS PERMOHONAN</div>
+            <div class="checkbox-group">
+                <div class="col-half">
+                    <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Tahunan"> Cuti Tahunan</label>
+                    <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Sakit"> Cuti Sakit</label>
+                    <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Melahirkan"> Cuti Melahirkan</label>
+                    <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Alasan Penting"> Cuti Alasan Penting</label>
+                </div>
+                <div class="col-half">
+                    <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Besar"> Cuti Besar</label>
+                    <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti di Luar Tanggungan"> Cuti di Luar Tanggungan</label>
+                    <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Izin Tidak Masuk Kerja"> Izin Tidak Masuk Kerja</label>
+                    <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Izin Datang Terlambat / Pulang Lebih Cepat"> Izin Datang Terlambat / Pulang Lebih Cepat</label>
+                </div>
+            </div>
+
+            <div class="two-col">
+                <div class="col" style="flex: 0.4;">
+                    <div class="section-title">LAMA CUTI / IZIN</div>
+                    <div class="row"><div class="label" style="width: 70px;">Mulai</div><div class="colon">:</div><div class="input-wrapper"><input type="date" name="c_mulai" required></div></div>
+                    <div class="row"><div class="label" style="width: 70px;">Selesai</div><div class="colon">:</div><div class="input-wrapper"><input type="date" name="c_selesai" required></div></div>
+                    <div class="row"><div class="label" style="width: 70px;">Total</div><div class="colon">:</div><div class="input-wrapper"><input type="number" name="c_total" style="width: 50px; display: inline-block;"> Hari</div></div>
+                </div>
+                <div class="col" style="flex: 0.6;">
+                    <div class="section-title">ALASAN CUTI / IZIN</div>
+                    <textarea name="c_alasan" rows="3"></textarea>
+                </div>
+            </div>
+
+            <div class="section-title">KETERANGAN PENGGANTI / PENANGGUNG JAWAB SEMENTARA</div>
+            <div class="row"><div class="label">Nama</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_pengganti_nama"></div></div>
+            <div class="row"><div class="label">Jabatan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_pengganti_jabatan"></div></div>
+
+            <div class="two-col">
+                <div class="col">
+                    <div class="section-title">PERSETUJUAN ATASAN LANGSUNG</div>
+                    <div class="checkbox-group" style="gap: 15px;">
+                        <label class="checkbox-item"><input type="checkbox" name="c_atasan_setuju" value="Disetujui"> Disetujui</label>
+                        <label class="checkbox-item"><input type="checkbox" name="c_atasan_setuju" value="Tidak Disetujui"> Tidak Disetujui</label>
+                    </div>
+                    <div class="row"><div class="label" style="width: 180px; font-weight: normal;">Alasan penolakan (jika ada):</div></div>
+                    <div class="input-wrapper" style="margin-top: 5px;"><input type="text" name="c_atasan_alasan"></div>
+                    <div class="row" style="margin-top: 15px;"><div class="label" style="width: 120px;">Nama dan Paraf:</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_atasan_nama"></div></div>
+                </div>
+                <div class="col">
+                    <div class="section-title">• DIKETAHUI BAGIAN SDM</div>
+                    <div class="checkbox-group" style="gap: 15px;">
+                        <label class="checkbox-item"><input type="checkbox" name="c_sdm_setuju" value="Disetujui"> Disetujui</label>
+                        <label class="checkbox-item"><input type="checkbox" name="c_sdm_setuju" value="Tidak Disetujui"> Tidak Disetujui</label>
+                    </div>
+                    <div class="row"><div class="label" style="width: 120px; font-weight: normal;">Tanggal & Paraf:</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_sdm_tanggal"></div></div>
+                    <p style="margin-top: 10px; font-weight: bold; font-style: italic; font-size: 13px;">Kepala Bagian SDM Universitas Prof. Dr. Moestopo (Beragama)</p>
+                </div>
+            </div>
+
+            <div class="section-title">CATATAN BAGIAN KEPEGAWAIAN</div>
+            <div class="row"><div class="label">Sisa Cuti Tahun Berjalan</div><div class="colon">:</div><div class="input-wrapper"><input type="number" name="c_sisa_berjalan" style="width: 80px; display:inline-block;"> hari</div></div>
+            <div class="row"><div class="label">Sisa Cuti Tahun Sebelumnya</div><div class="colon">:</div><div class="input-wrapper"><input type="number" name="c_sisa_lalu" style="width: 80px; display:inline-block;"> hari</div></div>
+
+            <div class="signature-area">
+                <div class="section-title" style="margin-top: 0;">Tanda Tangan Pemohon:</div>
+                
+                <div class="sig-box">
+                    <div class="canvas-container">
+                        <canvas id="canvas-cuti-pemohon"></canvas>
+                        <button type="button" class="btn-clear" onclick="clearCanvas('canvas-cuti-pemohon')">Hapus</button>
+                    </div>
+                    
+                    <!-- Perbaikan Layout Nama & Tanggal -->
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 5px; font-size: 12px; width: 100%;">
+                        <p style="margin: 0;">(Nama Lengkap & Tanggal)</p>
+                        <div style="display: flex; align-items: center;">
+                            <span style="margin-right: 5px;">Tanggal:</span>
+                            <input type="date" name="c_ttd_tanggal" style="width: 120px; font-size: 12px;" required>
+                        </div>
+                    </div>
+                    <div class="row" style="margin-top: 5px;">
+                        <div class="label" style="width: 50px; font-size: 12px;">Nama</div>
+                        <div class="colon" style="font-size: 12px;">:</div>
+                        <div class="input-wrapper"><input type="text" name="c_ttd_nama" required></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button type="submit" class="btn btn-submit">Kirim Data</button>
+                <button type="button" class="btn btn-print" onclick="printForm('cuti')">Cetak (Print)</button>
+                <button type="button" class="btn btn-pdf" onclick="printForm('cuti')">Simpan PDF</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- FORM 2: SURAT TUGAS INTERNAL -->
+    <div id="form-tugas" class="form-section">
+        <div class="kop-surat">
+            <img src="https://i.imgur.com/IZqN8pb.png" alt="Kop Surat Yayasan Universitas Prof. Dr. Moestopo">
+        </div>
+
+        <div class="form-title">FORM SURAT TUGAS INTERNAL</div>
+
+        <form id="tugasForm">
+            <div class="section-title">I. DATA PEGAWAI YANG DITUGASKAN</div>
+            <div class="row"><div class="label">1. Nama Lengkap</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_nama" required></div></div>
+            <div class="row"><div class="label">2. Jabatan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_jabatan" required></div></div>
+            <div class="row"><div class="label">3. Unit / Bagian</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_unit" required></div></div>
+
+            <div class="section-title">II. RINCIAN PENUGASAN</div>
+            <div class="row"><div class="label">1. Tujuan Penugasan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_tujuan" required></div></div>
+            <div class="row"><div class="label">2. Lokasi / Tempat</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_lokasi" required></div></div>
+            <div class="row"><div class="label">3. Waktu Pelaksanaan</div><div class="colon">:</div><div class="input-wrapper" style="display: flex; align-items: center;"><input type="date" name="t_mulai" required> <span style="margin: 0 10px;">s.d</span> <input type="date" name="t_selesai" required></div></div>
+            <div class="row"><div class="label">4. Keterangan Tambahan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_keterangan"></div></div>
+
+            <div class="section-title">III. PENANGGUNG JAWAB / PEMBERI TUGAS</div>
+            <div class="row"><div class="label">Nama</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_pemberi_nama" required></div></div>
+            <div class="row"><div class="label">Jabatan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_pemberi_jabatan" required></div></div>
+
+            <div class="section-title">IV. PERSETUJUAN</div>
+            <div class="two-col">
+                <!-- Kolom Kiri: Pemberi Tugas -->
+                <div class="col">
+                    <div class="row"><div class="label" style="width: 100px; font-weight: normal;">Pemberi Tugas</div></div>
+                    <div class="canvas-container" style="margin-top: 10px;">
+                        <canvas id="canvas-tugas-pemberi"></canvas>
+                        <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-pemberi')">Hapus</button>
+                    </div>
+                    <p style="margin-top: 5px; font-size: 12px; margin-bottom: 5px;">(Tanda tangan & Nama Jelas)</p>
+                    <div class="row" style="margin-top: 0;">
+                        <div class="label" style="width: 140px; font-weight: normal; font-size: 12px;">Nama Pemberi Tugas</div>
+                        <div class="colon">:</div>
+                        <div class="input-wrapper"><input type="text" name="t_nama_pemberi_tugas" required></div>
+                    </div>
+                </div>
+                
+                <!-- Kolom Kanan: Pegawai yang Ditugaskan -->
+                <div class="col">
+                    <div class="row"><div class="label" style="width: 150px; font-weight: normal;">Pegawai yang Ditugaskan</div></div>
+                    <div class="canvas-container" style="margin-top: 10px;">
+                        <canvas id="canvas-tugas-pegawai"></canvas>
+                        <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-pegawai')">Hapus</button>
+                    </div>
+                    <p style="margin-top: 5px; font-size: 12px; margin-bottom: 5px;">(Tanda tangan & Nama Jelas)</p>
+                    <div class="row" style="margin-top: 0;">
+                        <div class="label" style="width: 180px; font-weight: normal; font-size: 12px;">Nama Pegawai yang Ditugaskan</div>
+                        <div class="colon">:</div>
+                        <div class="input-wrapper"><input type="text" name="t_nama_pegawai_ditugaskan" required></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bagian Mengetahui -->
+            <div style="margin-top: 20px;">
+                <!-- Tanggal didekatkan dengan Mengetahui -->
+                <div class="row" style="margin-bottom: 5px; width: 300px;">
+                    <div class="label" style="width: 70px; font-weight: normal;">Tanggal</div>
+                    <div class="colon">:</div>
+                    <div class="input-wrapper"><input type="date" name="t_tanggal_mengetahui"></div>
+                </div>
+                
+                <p style="margin-bottom: 10px;">Mengetahui,</p>
+                <div class="canvas-container" style="width: 300px;">
+                    <canvas id="canvas-tugas-mengetahui"></canvas>
+                    <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-mengetahui')">Hapus</button>
+                </div>
+                <p style="margin-top: 5px; font-size: 12px; margin-bottom: 5px;">(Jabatan Atasan Langsung / Kepala Bagian SDM)</p>
+                
+                <div class="row" style="width: 300px; margin-top: 0;">
+                    <div class="label" style="width: 50px; font-weight: normal; font-size: 12px;">Nama</div>
+                    <div class="colon">:</div>
+                    <div class="input-wrapper"><input type="text" name="t_nama_mengetahui" required></div>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px; font-size: 13px;">
+                <p>Tembusan:</p>
+                <p>1. Kabag SDM Ys.UPDM</p>
+            </div>
+
+            <div class="action-buttons">
+                <button type="submit" class="btn btn-submit">Kirim Data</button>
+                <button type="button" class="btn btn-print" onclick="printForm('tugas')">Cetak (Print)</button>
+                <button type="button" class="btn btn-pdf" onclick="printForm('tugas')">Simpan PDF</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // GANTI URL DI BAWAH INI DENGAN URL DEPLOY DARI GOOGLE APPS SCRIPT ANDA
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbyBLbVbeEYtl-RC-eFZ3dp96bbo1RWZG2uWO8cmHIRuU0jVBcmEzfvXE5fky3xB2J3cQA/exec";
+
+    // Tab Logic
+    function switchTab(tabId, element) {
+        document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById('form-' + tabId).classList.add('active');
+        element.classList.add('active');
+    }
+
+    // --- Fitur Tanda Tangan Digital (Canvas) ---
+    const canvases = {};
+    const canvasConfigs = [
+        { id: 'canvas-cuti-pemohon' },
+        { id: 'canvas-tugas-pemberi' },
+        { id: 'canvas-tugas-pegawai' },
+        { id: 'canvas-tugas-mengetahui' }
+    ];
+
+    function initCanvas(id) {
+        const canvas = document.getElementById(id);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        
+        // Set resolusi canvas agar tajam di layar retina
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * 2;
+        canvas.height = rect.height * 2;
+        ctx.scale(2, 2);
+        
+        ctx.lineWidth = 1.5;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#000';
+
+        let isDrawing = false;
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        // Mouse Events
+        canvas.addEventListener('mousedown', (e) => { isDrawing = true; ctx.beginPath(); ctx.moveTo(getPos(e).x, getPos(e).y); });
+        canvas.addEventListener('mousemove', (e) => { if (isDrawing) { ctx.lineTo(getPos(e).x, getPos(e).y); ctx.stroke(); } });
+        canvas.addEventListener('mouseup', () => { isDrawing = false; });
+        canvas.addEventListener('mouseout', () => { isDrawing = false; });
+
+        // Touch Events (Android/iOS)
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); isDrawing = true; ctx.beginPath(); ctx.moveTo(getPos(e).x, getPos(e).y); }, {passive: false});
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); if (isDrawing) { ctx.lineTo(getPos(e).x, getPos(e).y); ctx.stroke(); } }, {passive: false});
+        canvas.addEventListener('touchend', (e) => { e.preventDefault(); isDrawing = false; });
+
+        canvases[id] = canvas;
+    }
+
+    function clearCanvas(id) {
+        const canvas = document.getElementById(id);
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // Inisialisasi canvas setelah halaman dimuat
+    window.addEventListener('load', () => {
+        canvasConfigs.forEach(cfg => initCanvas(cfg.id));
+    });
+
+    // --- Fitur Cetak & Simpan PDF ---
+    function printForm(tabId) {
+        const activeTab = document.getElementById('form-' + tabId);
+        if(!activeTab.classList.contains('active')){
+            document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
+            activeTab.classList.add('active');
+        }
+        window.print();
+    }
+
+    // --- Logika Submit Data ---
+    function getCheckboxValues(form, name) {
+        return Array.from(form.querySelectorAll(`input[name="${name}"]:checked`)).map(cb => cb.value).join(', ');
+    }
+
+    document.getElementById('cutiForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        
+        const data = {
+            tipe: 'cuti',
+            nama: formData.get('c_nama'),
+            jabatan: formData.get('c_jabatan'),
+            unit: formData.get('c_unit'),
+            hp: formData.get('c_hp'),
+            alamat: formData.get('c_alamat'),
+            jenis: getCheckboxValues(form, 'c_jenis'),
+            mulai: formData.get('c_mulai'),
+            selesai: formData.get('c_selesai'),
+            total: formData.get('c_total'),
+            alasan: formData.get('c_alasan'),
+            pengganti_nama: formData.get('c_pengganti_nama'),
+            pengganti_jabatan: formData.get('c_pengganti_jabatan'),
+            atasan_setuju: getCheckboxValues(form, 'c_atasan_setuju'),
+            atasan_alasan: formData.get('c_atasan_alasan'),
+            atasan_nama: formData.get('c_atasan_nama'),
+            sdm_setuju: getCheckboxValues(form, 'c_sdm_setuju'),
+            sdm_tanggal: formData.get('c_sdm_tanggal'),
+            sisa_berjalan: formData.get('c_sisa_berjalan'),
+            sisa_lalu: formData.get('c_sisa_lalu'),
+            ttd_nama: formData.get('c_ttd_nama'),
+            ttd_tanggal: formData.get('c_ttd_tanggal'),
+            sig_pemohon: canvases['canvas-cuti-pemohon'].toDataURL('image/png')
+        };
+
+        submitData(data, form, 'cuti');
+    });
+
+    document.getElementById('tugasForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        
+        const data = {
+            tipe: 'tugas',
+            nama: formData.get('t_nama'),
+            jabatan: formData.get('t_jabatan'),
+            unit: formData.get('t_unit'),
+            tujuan: formData.get('t_tujuan'),
+            lokasi: formData.get('t_lokasi'),
+            mulai: formData.get('t_mulai'),
+            selesai: formData.get('t_selesai'),
+            keterangan: formData.get('t_keterangan'),
+            pemberi_nama: formData.get('t_pemberi_nama'),
+            pemberi_jabatan: formData.get('t_pemberi_jabatan'),
+            
+            // Data persetujuan baru
+            nama_pemberi_tugas: formData.get('t_nama_pemberi_tugas'),
+            nama_pegawai_ditugaskan: formData.get('t_nama_pegawai_ditugaskan'),
+            tanggal_mengetahui: formData.get('t_tanggal_mengetahui'),
+            nama_mengetahui: formData.get('t_nama_mengetahui'),
+            
+            sig_pemberi: canvases['canvas-tugas-pemberi'].toDataURL('image/png'),
+            sig_pegawai: canvases['canvas-tugas-pegawai'].toDataURL('image/png'),
+            sig_mengetahui: canvases['canvas-tugas-mengetahui'].toDataURL('image/png')
+        };
+
+        submitData(data, form, 'tugas');
+    });
+
+    function submitData(data, formElement, tipe) {
+        const btn = formElement.querySelector('.btn-submit');
+        const originalText = btn.innerText;
+        btn.disabled = true;
+        btn.innerText = 'Mengirim data...';
+
+        fetch(GAS_URL, {
+            method: 'POST',
+            mode: 'no-cors', 
+            headers: { 'Content-Type': 'text/plain' }, 
+            body: JSON.stringify(data)
+        }).then(() => {
+            alert('Data berhasil dikirim ke Spreadsheet!');
+            formElement.reset();
+            canvasConfigs.forEach(cfg => clearCanvas(cfg.id));
+            btn.disabled = false;
+            btn.innerText = originalText;
+        }).catch(err => {
+            alert('Terjadi kesalahan jaringan: ' + err);
+            btn.disabled = false;
+            btn.innerText = originalText;
+        });
+    }
+</script>
+</body>
+</html>
