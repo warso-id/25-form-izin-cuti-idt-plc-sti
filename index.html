@@ -57,17 +57,27 @@
         .locked-area input[type="checkbox"] { opacity: 0.5; }
         .locked-canvas { pointer-events: none; background-color: #f0f0f0; }
 
-        /* Checkbox Group */
-        .checkbox-group { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-bottom: 15px; align-items: flex-start; }
-        .col-half { flex: 0 1 auto; min-width: 0; }
+        /* Checkbox Group (untuk Atasan/SDM) */
+        .checkbox-group { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px; }
         .checkbox-item { display: flex; align-items: center; cursor: pointer; font-size: 14px; margin-bottom: 5px; }
         .checkbox-item input { margin-right: 8px; width: 16px; height: 16px; accent-color: #000; }
+
+        /* Grid checkbox JENIS PERMOHONAN: 2 kolom berpasangan, pepet kiri */
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: auto auto;
+            gap: 5px 25px;
+            justify-content: start;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .checkbox-grid .checkbox-item { margin-bottom: 0; white-space: nowrap; }
 
         /* Layout Khusus */
         .two-col { display: flex; gap: 30px; margin-bottom: 15px; }
         .section-title { font-weight: bold; margin-bottom: 10px; margin-top: 20px; font-size: 14px; text-transform: uppercase; }
 
-        /* ===== Tanda Tangan (RATA KIRI) ===== */
+        /* Tanda Tangan (RATA KIRI) */
         .signature-area { margin-top: 20px; text-align: left; }
         .sig-box {
             width: 100%;
@@ -170,7 +180,9 @@
             .input-wrapper { width: 100%; }
             .two-col { flex-direction: column; gap: 15px; }
             .checkbox-group { flex-direction: column; gap: 5px; }
-            .col-half { flex: 1 1 auto; }
+            /* Mobile: checkbox jenis jadi 1 kolom agar tidak sempit */
+            .checkbox-grid { grid-template-columns: 1fr; gap: 6px; }
+            .checkbox-grid .checkbox-item { white-space: normal; }
             .sig-box { max-width: 100%; }
             .sig-footer { font-size: 10px; gap: 4px; }
             .sig-footer input.date-input { width: 88px !important; max-width: 88px; font-size: 10px; }
@@ -235,10 +247,19 @@
             .locked-area { opacity: 1 !important; }
             .locked-area input, .locked-area textarea { border-bottom: 1px dotted #000 !important; background: transparent !important; }
 
-            .checkbox-group { margin-bottom: 3px !important; gap: 2px 18px !important; }
-            .col-half { flex: 0 1 auto !important; min-width: 0 !important; }
+            .checkbox-group { margin-bottom: 3px !important; gap: 5px !important; }
             .checkbox-item { font-size: 11px !important; margin-bottom: 2px !important; }
             input[type="checkbox"] { width: 12px !important; height: 12px !important; margin-right: 5px !important; }
+
+            /* Grid checkbox jenis — tetap 2 kolom berpasangan saat print */
+            .checkbox-grid {
+                display: grid !important;
+                grid-template-columns: auto auto !important;
+                gap: 2px 20px !important;
+                justify-content: start !important;
+                margin-bottom: 3px !important;
+            }
+            .checkbox-grid .checkbox-item { font-size: 11px !important; margin-bottom: 0 !important; }
 
             .two-col { display: flex !important; flex-direction: row !important; gap: 20px !important; margin-bottom: 3px !important; }
 
@@ -340,19 +361,19 @@
             <div class="row"><div class="label">5. Alamat</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_alamat" required></div></div>
 
             <div class="section-title">JENIS PERMOHONAN</div>
-            <div class="checkbox-group">
-                <div class="col-half">
-                    <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Tahunan"> Cuti Tahunan</label>
-                    <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Sakit"> Cuti Sakit</label>
-                    <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Melahirkan"> Cuti Melahirkan</label>
-                    <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Alasan Penting"> Cuti Alasan Penting</label>
-                </div>
-                <div class="col-half">
-                    <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Besar"> Cuti Besar</label>
-                    <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti di Luar Tanggungan"> Cuti di Luar Tanggungan</label>
-                    <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Izin Tidak Masuk Kerja"> Izin Tidak Masuk Kerja</label>
-                    <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Izin Datang Terlambat / Pulang Lebih Cepat"> Izin Datang Terlambat / Pulang Lebih Cepat</label>
-                </div>
+            <!-- Grid 2 kolom berpasangan, pepet kiri -->
+            <div class="checkbox-grid">
+                <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Tahunan"> Cuti Tahunan</label>
+                <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Besar"> Cuti Besar</label>
+
+                <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Sakit"> Cuti Sakit</label>
+                <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti di Luar Tanggungan"> Cuti di Luar Tanggungan</label>
+
+                <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Melahirkan"> Cuti Melahirkan</label>
+                <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Izin Tidak Masuk Kerja"> Izin Tidak Masuk Kerja</label>
+
+                <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Alasan Penting"> Cuti Alasan Penting</label>
+                <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Izin Datang Terlambat / Pulang Lebih Cepat"> Izin Datang Terlambat / Pulang Lebih Cepat</label>
             </div>
 
             <div class="two-col">
@@ -428,7 +449,7 @@
                 </div>
             </div>
 
-            <!-- Tanda Tangan Pemohon: canvas → nama → footer -->
+            <!-- TTD Pemohon: canvas → nama → footer -->
             <div class="signature-area">
                 <div class="section-title" style="margin-top: 0;">Tanda Tangan Pemohon:</div>
 
@@ -491,7 +512,7 @@
             <div class="row"><div class="label">Nama</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_pemberi_nama" required></div></div>
             <div class="row"><div class="label">Jabatan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_pemberi_jabatan" required></div></div>
 
-            <!-- IV. PERSETUJUAN (Pemberi Tugas TIDAK dikunci) -->
+            <!-- IV. PERSETUJUAN -->
             <div class="section-title">IV. PERSETUJUAN</div>
             <div class="two-col">
                 <!-- Kolom Kiri: Pemberi Tugas (bisa diisi & TTD) -->
@@ -513,7 +534,7 @@
                     </div>
                 </div>
 
-                <!-- Kolom Kanan: Pegawai yang Ditugaskan (tetap terkunci) -->
+                <!-- Kolom Kanan: Pegawai yang Ditugaskan (terkunci) -->
                 <div class="col">
                     <div class="row"><div class="label" style="width: 150px; font-weight: normal;">Pegawai yang Ditugaskan</div></div>
 
@@ -532,13 +553,15 @@
                 </div>
             </div>
 
-            <!-- Bagian Mengetahui — RATA KIRI -->
+            <!-- Bagian Mengetahui — RATA KIRI, Tanggal terkunci -->
             <div class="mengetahui-block">
-                <div class="row" style="margin-bottom: 5px; width: 300px; justify-content: flex-start;">
-                    <div class="label" style="width: 70px; font-weight: normal;">Tanggal</div>
-                    <div class="colon">:</div>
-                    <div class="input-wrapper">
-                        <input type="text" name="t_tanggal_mengetahui" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10">
+                <div class="locked-area">
+                    <div class="row" style="margin-bottom: 5px; width: 300px; justify-content: flex-start;">
+                        <div class="label" style="width: 70px; font-weight: normal;">Tanggal</div>
+                        <div class="colon">:</div>
+                        <div class="input-wrapper">
+                            <input type="text" name="t_tanggal_mengetahui" class="date-input" placeholder="dd/mm/yyyy" disabled>
+                        </div>
                     </div>
                 </div>
 
@@ -595,7 +618,6 @@
             this.value = out;
         });
 
-        // Backspace: jika karakter sebelum kursor adalah '/', hapus juga
         input.addEventListener('keydown', function (e) {
             if (e.key === 'Backspace') {
                 const pos = this.selectionStart;
@@ -609,7 +631,6 @@
             }
         });
 
-        // Rapikan saat blur (isi 0 di depan jika kurang)
         input.addEventListener('blur', function () {
             let v = this.value.replace(/\D/g, '');
             if (v.length === 0) return;
@@ -620,7 +641,6 @@
         });
     }
 
-    /* Konversi dd/mm/yyyy -> yyyy-mm-dd untuk backend */
     function toISO(val) {
         if (!val) return '';
         const m = val.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
@@ -640,7 +660,7 @@
     const canvases = {};
     const canvasConfigs = [
         { id: 'canvas-cuti-pemohon', locked: false },
-        { id: 'canvas-tugas-pemberi', locked: false },   // dibuka
+        { id: 'canvas-tugas-pemberi', locked: false },
         { id: 'canvas-tugas-pegawai', locked: true },
         { id: 'canvas-tugas-mengetahui', locked: true }
     ];
@@ -723,7 +743,7 @@
     }
 
     function validateDates(form) {
-        const inputs = form.querySelectorAll('input.date-input');
+        const inputs = form.querySelectorAll('input.date-input:not([disabled])');
         for (const inp of inputs) {
             if (!inp.value) {
                 if (inp.hasAttribute('required')) { alert('Tanggal wajib diisi (format dd/mm/yyyy).'); inp.focus(); return false; }
