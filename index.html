@@ -31,7 +31,7 @@
         .input-wrapper { flex: 1; position: relative; }
 
         /* Input Styles */
-        input[type="text"], input[type="date"], input[type="number"] {
+        input[type="text"], input[type="number"] {
             width: 100%; border: none; border-bottom: 1px dotted #000; outline: none;
             background: transparent; font-family: inherit; font-size: 14px; padding: 2px 5px;
         }
@@ -42,6 +42,15 @@
             font-family: inherit; font-size: 14px; padding: 5px; resize: vertical; min-height: 60px;
         }
 
+        /* Input Tanggal dd/mm/yyyy */
+        input.date-input {
+            width: 115px !important;
+            max-width: 115px;
+            display: inline-block;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
         /* Locked Sections */
         .locked-area { pointer-events: none; opacity: 0.7; }
         .locked-area input, .locked-area textarea { background-color: #f9f9f9; border-bottom: 1px solid #ccc; }
@@ -49,8 +58,8 @@
         .locked-canvas { pointer-events: none; background-color: #f0f0f0; }
 
         /* Checkbox Group */
-        .checkbox-group { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
-        .col-half { flex: 1; min-width: 250px; }
+        .checkbox-group { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-bottom: 15px; align-items: flex-start; }
+        .col-half { flex: 0 1 auto; min-width: 0; }
         .checkbox-item { display: flex; align-items: center; cursor: pointer; font-size: 14px; margin-bottom: 5px; }
         .checkbox-item input { margin-right: 8px; width: 16px; height: 16px; accent-color: #000; }
 
@@ -81,6 +90,17 @@
         }
         .btn-clear { position: absolute; top: 5px; right: 5px; font-size: 11px; padding: 3px 8px; background: #ff4d4d; color: #fff; border: none; cursor: pointer; border-radius: 3px; z-index: 10; }
 
+        /* Nama di bawah canvas */
+        input.sig-name {
+            width: 100% !important;
+            border: none;
+            border-bottom: 1px solid #000 !important;
+            margin-top: 6px;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
         /* Upload File */
         .file-upload-wrapper { margin-top: 5px; font-size: 11px; display: flex; align-items: center; gap: 5px; color: #555; }
         .file-upload-wrapper input[type="file"] { font-size: 11px; max-width: 180px; }
@@ -105,8 +125,9 @@
             white-space: nowrap;
             flex-shrink: 0;
         }
-        .sig-footer .date-inline input {
-            width: 95px;
+        .sig-footer input.date-input {
+            width: 95px !important;
+            max-width: 95px;
             font-size: 11px;
             flex-shrink: 0;
         }
@@ -149,11 +170,14 @@
             .input-wrapper { width: 100%; }
             .two-col { flex-direction: column; gap: 15px; }
             .checkbox-group { flex-direction: column; gap: 5px; }
+            .col-half { flex: 1 1 auto; }
             .sig-box { max-width: 100%; }
             .sig-footer { font-size: 10px; gap: 4px; }
-            .sig-footer .date-inline input { width: 85px; font-size: 10px; }
+            .sig-footer input.date-input { width: 88px !important; max-width: 88px; font-size: 10px; }
+            input.date-input { width: 130px !important; max-width: 130px; }
             .inline-field .num-inline { width: 50px !important; max-width: 50px !important; flex: 0 0 50px; }
-            input[type="text"], input[type="date"], input[type="number"] { font-size: 16px; }
+            input[type="text"], input[type="number"] { font-size: 16px; }
+            input.sig-name { font-size: 16px; }
         }
 
         /* ========================================================
@@ -197,12 +221,11 @@
                 background: transparent !important; width: 100% !important; height: 18px !important;
             }
 
-            input[type="date"] {
-                border: none !important; font-size: 11px !important;
-                background: transparent !important; padding: 0 !important;
-                width: 100px !important;
+            input.date-input {
+                border: none !important; border-bottom: 1px dotted #000 !important;
+                font-size: 11px !important; background: transparent !important;
+                padding: 0 !important; width: 95px !important; max-width: 95px !important;
             }
-            input[type="date"]::-webkit-calendar-picker-indicator { display: none !important; }
 
             textarea {
                 border: 1px dotted #000 !important; font-size: 11px !important;
@@ -212,7 +235,8 @@
             .locked-area { opacity: 1 !important; }
             .locked-area input, .locked-area textarea { border-bottom: 1px dotted #000 !important; background: transparent !important; }
 
-            .checkbox-group { margin-bottom: 3px !important; gap: 5px !important; }
+            .checkbox-group { margin-bottom: 3px !important; gap: 2px 18px !important; }
+            .col-half { flex: 0 1 auto !important; min-width: 0 !important; }
             .checkbox-item { font-size: 11px !important; margin-bottom: 2px !important; }
             input[type="checkbox"] { width: 12px !important; height: 12px !important; margin-right: 5px !important; }
 
@@ -245,6 +269,14 @@
             }
             .locked-canvas canvas { border: 1px dashed #666 !important; }
 
+            input.sig-name {
+                height: 16px !important;
+                font-size: 11px !important;
+                margin-top: 2px !important;
+                margin-bottom: 2px !important;
+                border-bottom: 1px dotted #000 !important;
+            }
+
             /* Footer TTD Print — SATU BARIS, RATA KIRI */
             .sig-footer {
                 display: flex !important;
@@ -262,8 +294,8 @@
                 display: inline-flex !important; align-items: center !important;
                 gap: 2px !important; white-space: nowrap !important; flex-shrink: 0 !important;
             }
-            .sig-footer input {
-                width: 80px !important; height: 15px !important;
+            .sig-footer input, .sig-footer input.date-input {
+                width: 78px !important; max-width: 78px !important; height: 15px !important;
                 font-size: 9px !important; border: none !important; flex-shrink: 0 !important;
             }
 
@@ -326,8 +358,8 @@
             <div class="two-col">
                 <div class="col" style="flex: 0.4;">
                     <div class="section-title">LAMA CUTI / IZIN</div>
-                    <div class="row"><div class="label" style="width: 70px;">Mulai</div><div class="colon">:</div><div class="input-wrapper"><input type="date" name="c_mulai" required></div></div>
-                    <div class="row"><div class="label" style="width: 70px;">Selesai</div><div class="colon">:</div><div class="input-wrapper"><input type="date" name="c_selesai" required></div></div>
+                    <div class="row"><div class="label" style="width: 70px;">Mulai</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_mulai" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" required></div></div>
+                    <div class="row"><div class="label" style="width: 70px;">Selesai</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_selesai" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" required></div></div>
                     <div class="row">
                         <div class="label" style="width: 70px;">Total</div>
                         <div class="colon">:</div>
@@ -396,17 +428,18 @@
                 </div>
             </div>
 
-            <!-- Tanda Tangan Pemohon — RATA KIRI, SATU BARIS -->
+            <!-- Tanda Tangan Pemohon: canvas → nama → footer -->
             <div class="signature-area">
                 <div class="section-title" style="margin-top: 0;">Tanda Tangan Pemohon:</div>
 
                 <div class="sig-box">
-                    <input type="text" name="c_ttd_nama" placeholder="Ketik Nama Lengkap..." required style="border-bottom: 1px solid #000; margin-bottom: 5px; font-weight: bold;">
-
                     <div class="canvas-container">
                         <canvas id="canvas-cuti-pemohon" width="600" height="200"></canvas>
                         <button type="button" class="btn-clear" onclick="clearCanvas('canvas-cuti-pemohon')">Hapus</button>
                     </div>
+
+                    <input type="text" name="c_ttd_nama" class="sig-name" placeholder="Ketik Nama Lengkap..." required>
+
                     <div class="file-upload-wrapper">
                         <label>Atau Upload TTD: </label>
                         <input type="file" accept="image/png, image/jpeg" onchange="uploadSig(event, 'canvas-cuti-pemohon')">
@@ -414,7 +447,7 @@
 
                     <div class="sig-footer">
                         <span>(Nama Lengkap &amp; Tanggal)</span>
-                        <span class="date-inline">Tanggal: <input type="date" name="c_ttd_tanggal" required></span>
+                        <span class="date-inline">Tanggal: <input type="text" name="c_ttd_tanggal" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" required></span>
                     </div>
                 </div>
             </div>
@@ -447,9 +480,9 @@
                 <div class="label">3. Waktu Pelaksanaan</div>
                 <div class="colon">:</div>
                 <div class="input-wrapper" style="display: flex; align-items: center; justify-content: flex-start; gap: 8px; flex-wrap: nowrap;">
-                    <input type="date" name="t_mulai" required>
+                    <input type="text" name="t_mulai" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" required>
                     <span style="white-space: nowrap;">s.d</span>
-                    <input type="date" name="t_selesai" required>
+                    <input type="text" name="t_selesai" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" required>
                 </div>
             </div>
             <div class="row"><div class="label">4. Keterangan Tambahan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_keterangan"></div></div>
@@ -458,63 +491,69 @@
             <div class="row"><div class="label">Nama</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_pemberi_nama" required></div></div>
             <div class="row"><div class="label">Jabatan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_pemberi_jabatan" required></div></div>
 
-            <!-- Bagian Terkunci -->
-            <div class="locked-area">
-                <div class="section-title">IV. PERSETUJUAN</div>
-                <div class="two-col">
-                    <!-- Kolom Kiri: Pemberi Tugas -->
-                    <div class="col">
-                        <div class="row"><div class="label" style="width: 100px; font-weight: normal;">Pemberi Tugas</div></div>
+            <!-- IV. PERSETUJUAN (Pemberi Tugas TIDAK dikunci) -->
+            <div class="section-title">IV. PERSETUJUAN</div>
+            <div class="two-col">
+                <!-- Kolom Kiri: Pemberi Tugas (bisa diisi & TTD) -->
+                <div class="col">
+                    <div class="row"><div class="label" style="width: 100px; font-weight: normal;">Pemberi Tugas</div></div>
 
-                        <div class="sig-box">
-                            <input type="text" name="t_nama_pemberi_tugas" placeholder="Ketik Nama..." disabled style="border-bottom: 1px solid #000; margin-bottom: 5px; font-weight: bold;">
-                            <div class="canvas-container locked-canvas">
-                                <canvas id="canvas-tugas-pemberi" width="600" height="200"></canvas>
-                                <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-pemberi')" style="display:none;">Hapus</button>
-                            </div>
-                            <div class="sig-footer">
-                                <span>(Tanda tangan &amp; Nama Jelas)</span>
-                                <span class="date-inline">Tgl: <input type="date" name="t_tanggal_pemberi" disabled></span>
-                            </div>
+                    <div class="sig-box">
+                        <div class="canvas-container">
+                            <canvas id="canvas-tugas-pemberi" width="600" height="200"></canvas>
+                            <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-pemberi')">Hapus</button>
                         </div>
-                    </div>
 
-                    <!-- Kolom Kanan: Pegawai yang Ditugaskan -->
-                    <div class="col">
-                        <div class="row"><div class="label" style="width: 150px; font-weight: normal;">Pegawai yang Ditugaskan</div></div>
+                        <input type="text" name="t_nama_pemberi_tugas" class="sig-name" placeholder="Ketik Nama...">
 
-                        <div class="sig-box">
-                            <input type="text" name="t_nama_pegawai_ditugaskan" placeholder="Ketik Nama..." disabled style="border-bottom: 1px solid #000; margin-bottom: 5px; font-weight: bold;">
-                            <div class="canvas-container locked-canvas">
-                                <canvas id="canvas-tugas-pegawai" width="600" height="200"></canvas>
-                                <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-pegawai')" style="display:none;">Hapus</button>
-                            </div>
-                            <div class="sig-footer">
-                                <span>(Tanda tangan &amp; Nama Jelas)</span>
-                            </div>
+                        <div class="sig-footer">
+                            <span>(Tanda tangan &amp; Nama Jelas)</span>
+                            <span class="date-inline">Tgl: <input type="text" name="t_tanggal_pemberi" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10"></span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Bagian Mengetahui — RATA KIRI -->
-                <div class="mengetahui-block">
-                    <div class="row" style="margin-bottom: 5px; width: 300px; justify-content: flex-start;">
-                        <div class="label" style="width: 70px; font-weight: normal;">Tanggal</div>
-                        <div class="colon">:</div>
-                        <div class="input-wrapper"><input type="date" name="t_tanggal_mengetahui" disabled></div>
-                    </div>
-
-                    <p style="margin-bottom: 5px;">Mengetahui,</p>
+                <!-- Kolom Kanan: Pegawai yang Ditugaskan (tetap terkunci) -->
+                <div class="col">
+                    <div class="row"><div class="label" style="width: 150px; font-weight: normal;">Pegawai yang Ditugaskan</div></div>
 
                     <div class="sig-box">
-                        <input type="text" name="t_nama_mengetahui" placeholder="Ketik Nama & Jabatan..." disabled style="border-bottom: 1px solid #000; margin-bottom: 5px; font-weight: bold;">
                         <div class="canvas-container locked-canvas">
-                            <canvas id="canvas-tugas-mengetahui" width="600" height="200"></canvas>
-                            <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-mengetahui')" style="display:none;">Hapus</button>
+                            <canvas id="canvas-tugas-pegawai" width="600" height="200"></canvas>
+                            <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-pegawai')" style="display:none;">Hapus</button>
                         </div>
+
+                        <input type="text" name="t_nama_pegawai_ditugaskan" class="sig-name" placeholder="Ketik Nama..." disabled>
+
                         <div class="sig-footer">
-                            <span style="display:block; width:100%; text-align:left; white-space:nowrap;">(Jabatan Atasan Langsung / Kepala Bagian SDM)</span>
+                            <span>(Tanda tangan &amp; Nama Jelas)</span>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bagian Mengetahui — RATA KIRI -->
+            <div class="mengetahui-block">
+                <div class="row" style="margin-bottom: 5px; width: 300px; justify-content: flex-start;">
+                    <div class="label" style="width: 70px; font-weight: normal;">Tanggal</div>
+                    <div class="colon">:</div>
+                    <div class="input-wrapper">
+                        <input type="text" name="t_tanggal_mengetahui" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10">
+                    </div>
+                </div>
+
+                <p style="margin-bottom: 5px;">Mengetahui,</p>
+
+                <div class="sig-box">
+                    <div class="canvas-container locked-canvas">
+                        <canvas id="canvas-tugas-mengetahui" width="600" height="200"></canvas>
+                        <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-mengetahui')" style="display:none;">Hapus</button>
+                    </div>
+
+                    <input type="text" name="t_nama_mengetahui" class="sig-name" placeholder="Ketik Nama & Jabatan..." disabled>
+
+                    <div class="sig-footer">
+                        <span style="display:block; width:100%; text-align:left; white-space:nowrap;">(Jabatan Atasan Langsung / Kepala Bagian SDM)</span>
                     </div>
                 </div>
             </div>
@@ -535,6 +574,7 @@
 <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyBLbVbeEYtl-RC-eFZ3dp96bbo1RWZG2uWO8cmHIRuU0jVBcmEzfvXE5fky3xB2J3cQA/exec";
 
+    /* ================= Tab ================= */
     function switchTab(tabId, element) {
         document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
         document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
@@ -542,10 +582,65 @@
         element.classList.add('active');
     }
 
+    /* ================= Mask Tanggal dd/mm/yyyy ================= */
+    function applyDateMask(input) {
+        input.addEventListener('input', function () {
+            const digits = this.value.replace(/\D/g, '').slice(0, 8);
+            let out = digits;
+            if (digits.length > 4) {
+                out = digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/' + digits.slice(4);
+            } else if (digits.length > 2) {
+                out = digits.slice(0, 2) + '/' + digits.slice(2);
+            }
+            this.value = out;
+        });
+
+        // Backspace: jika karakter sebelum kursor adalah '/', hapus juga
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Backspace') {
+                const pos = this.selectionStart;
+                if (pos === this.selectionEnd && pos > 0 && this.value.charAt(pos - 1) === '/') {
+                    e.preventDefault();
+                    const v = this.value;
+                    this.value = v.slice(0, pos - 1) + v.slice(pos);
+                    this.setSelectionRange(pos - 1, pos - 1);
+                    this.dispatchEvent(new Event('input'));
+                }
+            }
+        });
+
+        // Rapikan saat blur (isi 0 di depan jika kurang)
+        input.addEventListener('blur', function () {
+            let v = this.value.replace(/\D/g, '');
+            if (v.length === 0) return;
+            if (v.length <= 2) v = v.padStart(2, '0') + '0000';
+            else if (v.length <= 4) v = v.padStart(4, '0') + '0000';
+            else v = v.padEnd(8, '0');
+            this.value = v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4, 8);
+        });
+    }
+
+    /* Konversi dd/mm/yyyy -> yyyy-mm-dd untuk backend */
+    function toISO(val) {
+        if (!val) return '';
+        const m = val.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        return m ? (m[3] + '-' + m[2] + '-' + m[1]) : val;
+    }
+
+    function isValidDate(val) {
+        const m = val.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        if (!m) return false;
+        const d = +m[1], mo = +m[2], y = +m[3];
+        if (mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+        const dt = new Date(y, mo - 1, d);
+        return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
+    }
+
+    /* ================= Canvas TTD ================= */
     const canvases = {};
     const canvasConfigs = [
         { id: 'canvas-cuti-pemohon', locked: false },
-        { id: 'canvas-tugas-pemberi', locked: true },
+        { id: 'canvas-tugas-pemberi', locked: false },   // dibuka
         { id: 'canvas-tugas-pegawai', locked: true },
         { id: 'canvas-tugas-mengetahui', locked: true }
     ];
@@ -609,31 +704,53 @@
 
     window.addEventListener('load', () => {
         canvasConfigs.forEach(cfg => initCanvas(cfg.id, cfg.locked));
+        document.querySelectorAll('input.date-input').forEach(applyDateMask);
     });
 
+    /* ================= Cetak ================= */
     function printForm(tabId) {
         const activeTab = document.getElementById('form-' + tabId);
-        if(!activeTab.classList.contains('active')){
+        if (!activeTab.classList.contains('active')) {
             document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
             activeTab.classList.add('active');
         }
         setTimeout(() => { window.print(); }, 300);
     }
 
+    /* ================= Submit ================= */
     function getCheckboxValues(form, name) {
         return Array.from(form.querySelectorAll(`input[name="${name}"]:checked`)).map(cb => cb.value).join(', ');
+    }
+
+    function validateDates(form) {
+        const inputs = form.querySelectorAll('input.date-input');
+        for (const inp of inputs) {
+            if (!inp.value) {
+                if (inp.hasAttribute('required')) { alert('Tanggal wajib diisi (format dd/mm/yyyy).'); inp.focus(); return false; }
+                continue;
+            }
+            if (!isValidDate(inp.value)) {
+                alert('Format tanggal salah. Gunakan dd/mm/yyyy, contoh 05/12/2026.');
+                inp.focus();
+                return false;
+            }
+        }
+        return true;
     }
 
     document.getElementById('cutiForm').addEventListener('submit', function(e) {
         e.preventDefault();
         const form = e.target;
+        if (!validateDates(form)) return;
+
         const formData = new FormData(form);
         const data = {
             tipe: 'cuti',
             nama: formData.get('c_nama'), jabatan: formData.get('c_jabatan'),
             unit: formData.get('c_unit'), hp: formData.get('c_hp'), alamat: formData.get('c_alamat'),
             jenis: getCheckboxValues(form, 'c_jenis'),
-            mulai: formData.get('c_mulai'), selesai: formData.get('c_selesai'),
+            mulai: toISO(formData.get('c_mulai')),
+            selesai: toISO(formData.get('c_selesai')),
             total: formData.get('c_total'), alasan: formData.get('c_alasan'),
             pengganti_nama: formData.get('c_pengganti_nama'),
             pengganti_jabatan: formData.get('c_pengganti_jabatan'),
@@ -645,7 +762,7 @@
             sisa_berjalan: formData.get('c_sisa_berjalan'),
             sisa_lalu: formData.get('c_sisa_lalu'),
             ttd_nama: formData.get('c_ttd_nama'),
-            ttd_tanggal: formData.get('c_ttd_tanggal'),
+            ttd_tanggal: toISO(formData.get('c_ttd_tanggal')),
             sig_pemohon: canvases['canvas-cuti-pemohon'].toDataURL('image/png')
         };
         submitData(data, form);
@@ -654,19 +771,23 @@
     document.getElementById('tugasForm').addEventListener('submit', function(e) {
         e.preventDefault();
         const form = e.target;
+        if (!validateDates(form)) return;
+
         const formData = new FormData(form);
         const data = {
             tipe: 'tugas',
             nama: formData.get('t_nama'), jabatan: formData.get('t_jabatan'),
             unit: formData.get('t_unit'), tujuan: formData.get('t_tujuan'),
-            lokasi: formData.get('t_lokasi'), mulai: formData.get('t_mulai'),
-            selesai: formData.get('t_selesai'), keterangan: formData.get('t_keterangan'),
+            lokasi: formData.get('t_lokasi'),
+            mulai: toISO(formData.get('t_mulai')),
+            selesai: toISO(formData.get('t_selesai')),
+            keterangan: formData.get('t_keterangan'),
             pemberi_nama: formData.get('t_pemberi_nama'),
             pemberi_jabatan: formData.get('t_pemberi_jabatan'),
             nama_pemberi_tugas: formData.get('t_nama_pemberi_tugas'),
             nama_pegawai_ditugaskan: formData.get('t_nama_pegawai_ditugaskan'),
-            tanggal_pemberi: formData.get('t_tanggal_pemberi'),
-            tanggal_mengetahui: formData.get('t_tanggal_mengetahui'),
+            tanggal_pemberi: toISO(formData.get('t_tanggal_pemberi')),
+            tanggal_mengetahui: toISO(formData.get('t_tanggal_mengetahui')),
             nama_mengetahui: formData.get('t_nama_mengetahui'),
             sig_pemberi: canvases['canvas-tugas-pemberi'].toDataURL('image/png'),
             sig_pegawai: canvases['canvas-tugas-pegawai'].toDataURL('image/png'),
