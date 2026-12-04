@@ -78,7 +78,7 @@
         .btn-pdf { background: #dc3545; color: #fff; }
         .btn-pdf:hover { background: #c82333; }
 
-        /* Responsif Mobile */
+        /* Responsif Mobile (Layar) */
         @media (max-width: 768px) {
             .container { padding: 15px; }
             .row { flex-direction: column; align-items: stretch; margin-bottom: 12px; }
@@ -92,24 +92,119 @@
             input[type="text"], input[type="date"], input[type="number"] { font-size: 16px; } 
         }
 
-        /* CSS Khusus Cetak / PDF (A4) */
+        /* ========================================================
+           CSS KHUSUS CETAK / SIMPAN PDF (A4 PRESISI 1 HALAMAN)
+           ======================================================== */
         @media print {
-            @page { size: A4 portrait; margin: 10mm; }
-            body { background: #fff; padding: 0; margin: 0; font-size: 11px; }
-            .container { box-shadow: none; margin: 0; padding: 0; max-width: 100%; width: 100%; }
-            .tabs, .action-buttons, .btn-clear, .file-upload-wrapper { display: none !important; }
-            .form-section { display: none; }
+            @page { 
+                size: A4 portrait; 
+                margin: 10mm 15mm; /* Margin standar A4 */
+            }
+            
+            /* Reset dasar untuk print */
+            body { 
+                background: #fff !important; 
+                padding: 0 !important; 
+                margin: 0 !important; 
+                font-size: 11px !important; 
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .container { 
+                box-shadow: none !important; 
+                margin: 0 !important; 
+                padding: 0 !important; 
+                width: 100% !important; 
+                max-width: 100% !important; 
+                border-radius: 0;
+            }
+
+            /* Sembunyikan elemen UI */
+            .tabs, .action-buttons, .btn-clear, .file-upload-wrapper { 
+                display: none !important; 
+            }
+            .form-section { display: none !important; }
             .form-section.active { display: block !important; }
-            .canvas-container { border: none; }
-            canvas { border: none; background: transparent; max-height: 80px; }
-            input[type="text"], input[type="date"], input[type="number"] { border-bottom: 1px dotted #000; font-size: 11px; }
-            textarea { border: 1px dotted #000; font-size: 11px; min-height: 40px; }
-            .row { margin-bottom: 4px; }
-            .section-title { margin-top: 10px; margin-bottom: 5px; font-size: 12px; }
-            .signature-area { margin-top: 10px; }
-            .sig-footer { font-size: 11px; }
-            .form-title { font-size: 14px; margin-bottom: 15px; }
-            .kop-surat img { max-height: 100px; object-fit: contain; object-position: left; }
+
+            /* Kop Surat */
+            .kop-surat { margin-bottom: 10px !important; }
+            .kop-surat img { width: 100% !important; height: auto !important; }
+
+            /* Judul dan Subjudul */
+            .form-title { font-size: 14px !important; margin-bottom: 15px !important; margin-top: 5px !important; }
+            .section-title { font-size: 12px !important; margin-top: 8px !important; margin-bottom: 3px !important; }
+
+            /* Baris Form dan Input */
+            .row { 
+                display: flex !important; 
+                flex-direction: row !important; 
+                align-items: flex-end !important; 
+                margin-bottom: 3px !important; 
+            }
+            .label { width: 200px !important; font-size: 11px !important; }
+            .colon { width: 15px !important; font-size: 11px !important; }
+            
+            input[type="text"], input[type="date"], input[type="number"] { 
+                border: none !important; 
+                border-bottom: 1px dotted #000 !important; 
+                font-size: 11px !important; 
+                padding: 0 2px !important; 
+                background: transparent !important; 
+                width: 100% !important;
+                height: 18px !important;
+            }
+            textarea { 
+                border: 1px dotted #000 !important; 
+                font-size: 11px !important; 
+                min-height: 30px !important;
+                padding: 2px !important;
+            }
+
+            /* Checkbox */
+            .checkbox-group { margin-bottom: 3px !important; gap: 5px !important; }
+            .checkbox-item { font-size: 11px !important; margin-bottom: 2px !important; }
+            input[type="checkbox"] { 
+                width: 12px !important; 
+                height: 12px !important; 
+                margin-right: 5px !important; 
+            }
+
+            /* Layout 2 Kolom */
+            .two-col { 
+                display: flex !important; 
+                flex-direction: row !important; 
+                gap: 20px !important; 
+                margin-bottom: 3px !important; 
+            }
+
+            /* Tanda Tangan */
+            .signature-area { margin-top: 8px !important; }
+            .sig-box { max-width: 100% !important; width: 100% !important; }
+            .canvas-container { 
+                border: 1px dashed #666 !important; 
+                margin-top: 2px !important;
+                margin-bottom: 2px !important;
+            }
+            canvas { 
+                max-height: 80px !important; /* Mencegah canvas kepotong */
+                width: 100% !important;
+                height: auto !important;
+                border: none !important;
+            }
+            
+            /* Footer TTD (Nama & Tanggal) */
+            .sig-footer { 
+                display: flex !important; 
+                justify-content: space-between !important; 
+                align-items: flex-end !important; 
+                font-size: 10px !important; 
+                margin-top: 2px !important; 
+            }
+            .sig-footer input { width: 100px !important; height: 15px !important; font-size: 10px !important; }
+            
+            /* Aturan Tambahan */
+            p { margin: 0; padding: 0; }
+            div { page-break-inside: avoid; } /* Mencegah elemen terpotong ke halaman 2 */
         }
     </style>
 </head>
@@ -441,7 +536,7 @@
             document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
             activeTab.classList.add('active');
         }
-        // Beri jeda sedikit agar canvas render sempurna sebelum print
+        // Beri jeda sedikit agar render selesai sebelum print
         setTimeout(() => { window.print(); }, 300);
     }
 
