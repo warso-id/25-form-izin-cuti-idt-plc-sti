@@ -152,7 +152,6 @@ input.sig-name{width:100%!important;border:none;border-bottom:1px solid #000!imp
   .mengetahui-block{text-align:left!important}
   .mengetahui-block .row{justify-content:flex-start!important;width:auto!important}
   .mengetahui-block .row .input-wrapper{flex:0 0 auto!important;width:90px!important}
-  /* Paraf print */
   .sig-row{display:flex!important;align-items:center!important;gap:6px!important}
   .paraf-box{width:75px!important;height:32px!important;border:1px dashed #666!important}
   .btn-clear-mini{display:none!important}
@@ -217,13 +216,12 @@ input.sig-name{width:100%!important;border:none;border-bottom:1px solid #000!imp
         <div class="col">
           <div class="section-title">PERSETUJUAN ATASAN LANGSUNG</div>
           <div class="checkbox-group" style="gap:15px;">
-            <label class="checkbox-item"><input type="radio" name="c_atasan_setuju" value="Disetujui"> Disetujui</label>
-            <label class="checkbox-item"><input type="radio" name="c_atasan_setuju" value="Tidak Disetujui"> Tidak Disetujui</label>
+            <label class="checkbox-item"><input type="checkbox" name="c_atasan_setuju" value="Disetujui"> Disetujui</label>
+            <label class="checkbox-item"><input type="checkbox" name="c_atasan_setuju" value="Tidak Disetujui"> Tidak Disetujui</label>
           </div>
           <div class="row"><div class="label" style="width:180px;font-weight:normal;">Alasan penolakan (jika ada):</div></div>
           <div class="input-wrapper" style="margin-top:5px;"><input type="text" name="c_atasan_alasan"></div>
 
-          <!-- NAMA ATASAN + PARAF -->
           <div class="row" style="margin-top:15px;">
             <div class="label" style="width:120px;">Nama dan Paraf:</div>
             <div class="colon">:</div>
@@ -244,10 +242,9 @@ input.sig-name{width:100%!important;border:none;border-bottom:1px solid #000!imp
         <div class="col">
           <div class="section-title">• DIKETAHUI BAGIAN SDM</div>
           <div class="checkbox-group" style="gap:15px;">
-            <label class="checkbox-item"><input type="radio" name="c_sdm_setuju" value="Disetujui"> Disetujui</label>
-            <label class="checkbox-item"><input type="radio" name="c_sdm_setuju" value="Tidak Disetujui"> Tidak Disetujui</label>
+            <label class="checkbox-item"><input type="checkbox" name="c_sdm_setuju" value="Disetujui"> Disetujui</label>
+            <label class="checkbox-item"><input type="checkbox" name="c_sdm_setuju" value="Tidak Disetujui"> Tidak Disetujui</label>
           </div>
-          <!-- TANGGAL SDM + PARAF -->
           <div class="row">
             <div class="label" style="width:120px;font-weight:normal;">Tanggal &amp; Paraf:</div>
             <div class="colon">:</div>
@@ -418,16 +415,12 @@ input.sig-name{width:100%!important;border:none;border-bottom:1px solid #000!imp
 const GAS_URL = "https://script.google.com/macros/s/AKfycbyBLbVbeEYtl-RC-eFZ3dp96bbo1RWZG2uWO8cmHIRuU0jVBcmEzfvXE5fky3xB2J3cQA/exec";
 const BASE_URL = "https://warso-id.github.io/25-form-izin-cuti-idt-plc-sti/";
 
-// Status mode saat ini
 let CURRENT = { tipe:null, role:null, id:null, isFinal:false };
 
-// ============================================================
-// UTIL: ID RANDOM & JSON
-// ============================================================
 function newId(){ return Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2,6); }
 
 // ============================================================
-// UTIL: CANVAS
+// CANVAS UTILITIES
 // ============================================================
 function getCanvasData(id){
   const c = document.getElementById(id);
@@ -456,7 +449,6 @@ function loadCanvasFromBase64(id, base64){
   const img = new Image();
   img.onload = function(){
     ctx.clearRect(0,0,c.width,c.height);
-    // Preserve aspect ratio
     const hR = c.width / img.width, vR = c.height / img.height;
     const r = Math.min(hR, vR);
     const x = (c.width - img.width*r)/2, y = (c.height - img.height*r)/2;
@@ -491,7 +483,7 @@ function uploadSig(ev, canvasId){
 }
 
 // ============================================================
-// CANVAS DRAW (SIGNATURE + PARAF)
+// CANVAS DRAW
 // ============================================================
 const canvasConfigs = [
   { id: 'canvas-cuti-pemohon' },
@@ -528,6 +520,20 @@ function initCanvas(id){
 }
 
 // ============================================================
+// SINGLE-SELECT CHECKBOX (boleh pilih hanya satu)
+// ============================================================
+document.addEventListener('change', e => {
+  if (e.target && (e.target.name === 'c_atasan_setuju' || e.target.name === 'c_sdm_setuju') && e.target.type === 'checkbox'){
+    if (e.target.checked){
+      const form = e.target.closest('form');
+      form.querySelectorAll(`input[name="${e.target.name}"]`).forEach(o => {
+        if (o !== e.target) o.checked = false;
+      });
+    }
+  }
+});
+
+// ============================================================
 // FORM DATA GET / APPLY
 // ============================================================
 function getFormData(tipe){
@@ -535,7 +541,11 @@ function getFormData(tipe){
   const data = {};
   form.querySelectorAll('input, textarea').forEach(el => {
     if (el.type === 'checkbox' || el.type === 'radio'){
-      if (el.checked) data[el.name] = el.value;
+      if (el.name === 'c_jenis'){
+        if (el.checked) data[el.name] = data[el.name] ? data[el.name] + ', ' + el.value : el.value;
+      } else if (el.checked){
+        data[el.name] = el.value;
+      }
     } else {
       data[el.name] = el.value;
     }
@@ -562,8 +572,9 @@ function applyData(tipe, data){
         if (vals.includes(cb.value)) cb.checked = true;
       });
     } else if (key === 'c_atasan_setuju' || key === 'c_sdm_setuju'){
-      form.querySelectorAll(`input[name="${key}"]`).forEach(r => {
-        if (r.value === data[key]) r.checked = true;
+      // Checkbox single-select
+      form.querySelectorAll(`input[name="${key}"]`).forEach(cb => {
+        cb.checked = (cb.value === data[key]);
       });
     } else {
       const el = form.querySelector(`[name="${key}"]`);
@@ -582,7 +593,7 @@ function applyData(tipe, data){
 }
 
 // ============================================================
-// SERVER: STORE DATA (short ID) & FETCH (JSONP)
+// SERVER: STORE & FETCH (JSONP)
 // ============================================================
 function storeData(id, tipe, data, cb){
   fetch(GAS_URL, {
@@ -594,39 +605,49 @@ function storeData(id, tipe, data, cb){
 }
 
 function fetchData(id, callback, retries){
-  retries = retries === undefined ? 4 : retries;
+  retries = retries === undefined ? 5 : retries;
+  if (!id){ callback(null); return; }
   const cbName = 'jsonp_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
   let done = false;
+  const script = document.createElement('script');
+
   window[cbName] = function(res){
     if (done) return; done = true;
     delete window[cbName];
     if (script.parentNode) script.parentNode.removeChild(script);
     if (res && !res.error) callback(res);
-    else if (retries > 0) setTimeout(() => fetchData(id, callback, retries-1), 800);
+    else if (retries > 0) setTimeout(() => fetchData(id, callback, retries-1), 900);
     else callback(null);
   };
-  const script = document.createElement('script');
-  script.src = `${GAS_URL}?id=${encodeURIComponent(id)}&callback=${cbName}`;
+
+  script.src = `${GAS_URL}?id=${encodeURIComponent(id)}&callback=${encodeURIComponent(cbName)}&_=${Date.now()}`;
+  script.onerror = function(){
+    if (done) return; done = true;
+    delete window[cbName];
+    if (script.parentNode) script.parentNode.removeChild(script);
+    if (retries > 0) setTimeout(() => fetchData(id, callback, retries-1), 900);
+    else callback(null);
+  };
   document.head.appendChild(script);
+
   setTimeout(() => {
     if (done) return; done = true;
     delete window[cbName];
     if (script.parentNode) script.parentNode.removeChild(script);
-    if (retries > 0) setTimeout(() => fetchData(id, callback, retries-1), 800);
+    if (retries > 0) setTimeout(() => fetchData(id, callback, retries-1), 900);
     else callback(null);
-  }, 5000);
+  }, 6000);
 }
 
 // ============================================================
-// SERVER: SUBMIT (dengan fallback no-cors)
+// SERVER: SUBMIT
 // ============================================================
 async function submitToServer(action, data){
-  // Coba cors dulu (bisa baca response)
   try {
     const res = await fetch(GAS_URL, {
       method:'POST',
       mode:'cors',
-      headers:{'Content-Type':'text/plain'},
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
       body: JSON.stringify({action, data})
     });
     if (res.ok){
@@ -634,28 +655,99 @@ async function submitToServer(action, data){
       return j;
     }
   } catch(_){}
-  // Fallback no-cors
   try {
     await fetch(GAS_URL, {
       method:'POST',
       mode:'no-cors',
-      headers:{'Content-Type':'text/plain'},
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
       body: JSON.stringify({action, data})
     });
-    return { status:'sent', pdfUrl:null, message:'Data terkirim (konfirmasi PDF tidak tersedia).' };
+    return { status:'sent', pdfUrl:null, message:'Data terkirim.' };
   } catch(e){
     return { status:'error', message: e.toString() };
   }
 }
 
 // ============================================================
-// WHATSAPP FLOW (short link, per-jenjang, max 25 kata)
+// BUILD PRINT HTML (untuk PDF)
+// ============================================================
+function extractPrintCSS(css){
+  let result = '';
+  let idx = 0;
+  const marker = '@media print';
+  while ((idx = css.indexOf(marker, idx)) !== -1){
+    const openBrace = css.indexOf('{', idx);
+    if (openBrace === -1) break;
+    let depth = 1;
+    let end = openBrace + 1;
+    while (end < css.length && depth > 0){
+      if (css[end] === '{') depth++;
+      else if (css[end] === '}') depth--;
+      end++;
+    }
+    result += css.substring(openBrace + 1, end - 1) + '\n';
+    idx = end;
+  }
+  return result;
+}
+
+function buildPdfHtml(tipe){
+  const section = document.getElementById('form-' + tipe).cloneNode(true);
+
+  // Hapus elemen interaktif
+  section.querySelectorAll('.action-buttons, .btn-clear, .btn-clear-mini, .paraf-upload, .file-upload-wrapper').forEach(el => el.remove());
+
+  // Ganti checkbox/radio dengan simbol ☑ / ☐
+  section.querySelectorAll('input[type="checkbox"], input[type="radio"]').forEach(cb => {
+    const span = document.createElement('span');
+    span.textContent = cb.checked ? '☑' : '☐';
+    span.style.cssText = 'display:inline-block;font-size:14px;line-height:1;margin-right:6px;vertical-align:middle;';
+    cb.parentNode.replaceChild(span, cb);
+  });
+
+  // Ganti canvas dengan img
+  section.querySelectorAll('canvas').forEach(c => {
+    const img = document.createElement('img');
+    try {
+      if (isCanvasBlank(c)){
+        img.style.cssText = 'display:inline-block;width:1px;height:1px;visibility:hidden;';
+      } else {
+        img.src = c.toDataURL('image/png');
+      }
+    } catch(e){ return; }
+    if (c.classList.contains('sig-canvas')){
+      img.style.cssText = 'display:block;width:240px;height:80px;object-fit:contain;';
+    } else if (c.id.indexOf('paraf-') === 0){
+      img.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain;';
+    }
+    c.parentNode.replaceChild(img, c);
+  });
+
+  // Ambil seluruh CSS + ekstrak print
+  const allCSS = Array.from(document.querySelectorAll('style')).map(s => s.textContent).join('\n');
+  const printCSS = extractPrintCSS(allCSS);
+
+  // Pastikan elemen aktif
+  section.classList.add('active');
+  section.style.display = 'block';
+
+  return `<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<style>
+@page { size: A4 portrait; margin: 10mm 15mm; }
+html, body { margin: 0; padding: 0; background: #fff; font-family: 'Times New Roman', serif; font-size: 11px; }
+${printCSS}
+</style></head>
+<body>${section.outerHTML}</body></html>`;
+}
+
+// ============================================================
+// WHATSAPP FLOW
 // ============================================================
 async function startWA(tipe, targetRole){
   const data = getFormData(tipe);
   const id = newId();
   storeData(id, tipe, data);
-
   const link = `${BASE_URL}?id=${id}&form=${tipe}&role=${targetRole}`;
   let msg = "";
   if (tipe === 'cuti' && targetRole === 'atasan') msg = `Mohon persetujuan cuti saya. Buka: ${link}`;
@@ -663,7 +755,6 @@ async function startWA(tipe, targetRole){
   else if (tipe === 'tugas' && targetRole === 'pegawai') msg = `Surat tugas untuk Anda. Tanda tangan: ${link}`;
   else if (tipe === 'tugas' && targetRole === 'mengetahui') msg = `Surat tugas, mohon mengetahui & tanda tangan: ${link}`;
   else msg = `Formulir ${tipe}. Buka: ${link}`;
-
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
@@ -671,33 +762,112 @@ async function generateNextWA(tipe, currentRole){
   const data = getFormData(tipe);
   const id = newId();
   storeData(id, tipe, data);
-
   let nextRole, msg;
   if (tipe === 'cuti'){
-    if (currentRole === 'atasan'){ nextRole = 'sdm'; msg = `Cuti sudah disetujui atasan. Verifikasi SDM: `; }
+    if (currentRole === 'atasan'){ nextRole = 'sdm'; msg = `Cuti disetujui atasan. Verifikasi SDM: `; }
     else if (currentRole === 'sdm'){ nextRole = 'final'; msg = `Cuti selesai diproses. Cetak & submit: `; }
   } else {
     if (currentRole === 'pegawai'){ nextRole = 'mengetahui'; msg = `Pegawai sudah TTD. Mohon mengetahui: `; }
     else if (currentRole === 'mengetahui'){ nextRole = 'final'; msg = `Surat tugas selesai. Cetak & submit: `; }
   }
   const link = `${BASE_URL}?id=${id}&form=${tipe}&role=${nextRole}`;
-
   window.open(`https://wa.me/?text=${encodeURIComponent(msg + link)}`, '_blank');
-
-  // Perangkat ini juga pindah ke final
   setTimeout(() => {
     window.location.href = `${BASE_URL}?id=${id}&form=${tipe}&role=final`;
   }, 1200);
 }
 
 // ============================================================
-// LOCK PER-JENJANG
+// LOCK HELPERS
+// ============================================================
+function lockEl(el){
+  if (!el) return;
+  el.disabled = true;
+  el.style.backgroundColor = '#f4f4f4';
+}
+function unlockEl(el){
+  if (!el) return;
+  el.disabled = false;
+  el.style.backgroundColor = '';
+}
+function lockCanvas(id){
+  const c = document.getElementById(id);
+  if (!c) return;
+  c.style.pointerEvents = 'none';
+  c.style.opacity = '0.6';
+  const container = c.closest('.paraf-box') || c.closest('.canvas-container');
+  if (container){
+    const cb = container.querySelector('.btn-clear, .btn-clear-mini');
+    if (cb) cb.style.display = 'none';
+  }
+  // Sembunyikan upload paraf
+  const row = c.closest('.sig-row');
+  if (row){
+    const pu = row.querySelector('.paraf-upload');
+    if (pu) pu.style.display = 'none';
+  }
+  // Sembunyikan upload TTD
+  const sigBox = c.closest('.sig-box');
+  if (sigBox){
+    const fu = sigBox.querySelector('.file-upload-wrapper');
+    if (fu) fu.style.display = 'none';
+  }
+}
+function unlockCanvas(id){
+  const c = document.getElementById(id);
+  if (!c) return;
+  c.style.pointerEvents = 'auto';
+  c.style.opacity = '1';
+  const container = c.closest('.paraf-box') || c.closest('.canvas-container');
+  if (container){
+    const cb = container.querySelector('.btn-clear, .btn-clear-mini');
+    if (cb) cb.style.display = 'block';
+  }
+  const row = c.closest('.sig-row');
+  if (row){
+    const pu = row.querySelector('.paraf-upload');
+    if (pu) pu.style.display = 'inline-block';
+  }
+  const sigBox = c.closest('.sig-box');
+  if (sigBox){
+    const fu = sigBox.querySelector('.file-upload-wrapper');
+    if (fu) fu.style.display = 'flex';
+  }
+}
+
+// ============================================================
+// LOCK PEMOHON (saat buka form baru)
+// ============================================================
+function lockPemohonSections(){
+  const cutiForm = document.getElementById('cutiForm');
+
+  // Lock Atasan
+  cutiForm.querySelectorAll('[name="c_atasan_setuju"], [name="c_atasan_alasan"], [name="c_atasan_nama"]').forEach(lockEl);
+  lockCanvas('paraf-cuti-atasan');
+
+  // Lock SDM
+  cutiForm.querySelectorAll('[name="c_sdm_setuju"], [name="c_sdm_tanggal"]').forEach(lockEl);
+  lockCanvas('paraf-cuti-sdm');
+
+  // Lock Kepegawaian
+  cutiForm.querySelectorAll('[name="c_sisa_berjalan"], [name="c_sisa_lalu"]').forEach(lockEl);
+
+  // Tugas: Lock Pegawai yang Ditugaskan
+  const tugasForm = document.getElementById('tugasForm');
+  lockEl(tugasForm.querySelector('[name="t_nama_pegawai_ditugaskan"]'));
+  lockCanvas('canvas-tugas-pegawai');
+
+  // Tugas: Lock Mengetahui
+  lockEl(tugasForm.querySelector('[name="t_tanggal_mengetahui"]'));
+  lockEl(tugasForm.querySelector('[name="t_nama_mengetahui"]'));
+  lockCanvas('canvas-tugas-mengetahui');
+}
+
+// ============================================================
+// SETUP ROLE
 // ============================================================
 function lockAll(form){
-  form.querySelectorAll('input, textarea').forEach(el => {
-    el.disabled = true;
-    el.style.backgroundColor = '#f4f4f4';
-  });
+  form.querySelectorAll('input, textarea').forEach(lockEl);
   form.querySelectorAll('canvas').forEach(c => {
     c.style.pointerEvents = 'none';
     c.style.opacity = '0.6';
@@ -705,28 +875,11 @@ function lockAll(form){
   form.querySelectorAll('.btn-clear, .btn-clear-mini, .paraf-upload, .file-upload-wrapper').forEach(b => {
     if (b) b.style.display = 'none';
   });
-  form.querySelector('.btn-submit').style.display = 'none';
-  form.querySelector('.btn-print').style.display = 'none';
+  const submit = form.querySelector('.btn-submit');
+  const printB = form.querySelector('.btn-print');
+  if (submit) submit.style.display = 'none';
+  if (printB) printB.style.display = 'none';
   form.querySelectorAll('.btn-wa').forEach(b => b.style.display = 'none');
-}
-
-function unlockCanvas(canvasId){
-  const c = document.getElementById(canvasId);
-  if (!c) return;
-  c.style.pointerEvents = 'auto';
-  c.style.opacity = '1';
-  const clearBtn = c.parentElement.querySelector('.btn-clear') || c.parentElement.querySelector('.btn-clear-mini');
-  if (clearBtn) clearBtn.style.display = 'block';
-}
-
-function unlockUploadForCanvas(canvasId){
-  const c = document.getElementById(canvasId);
-  if (!c) return;
-  const wrap = c.closest('.sig-box') || c.closest('.input-wrapper') || c.parentElement.parentElement;
-  const fu = wrap.querySelector('.file-upload-wrapper');
-  if (fu) fu.style.display = 'flex';
-  const pu = wrap.querySelector('.paraf-upload');
-  if (pu) pu.style.display = 'inline-block';
 }
 
 function setupRole(tipe, role, data){
@@ -745,25 +898,19 @@ function setupRole(tipe, role, data){
 
   if (tipe === 'cuti'){
     if (role === 'atasan'){
-      form.querySelectorAll('[name="c_atasan_setuju"]').forEach(el => { el.disabled = false; el.style.backgroundColor=''; });
-      form.querySelector('[name="c_atasan_alasan"]').disabled = false;
-      form.querySelector('[name="c_atasan_nama"]').disabled = false;
-      form.querySelector('[name="c_atasan_nama"]').style.backgroundColor = '';
+      form.querySelectorAll('[name="c_atasan_setuju"]').forEach(unlockEl);
+      unlockEl(form.querySelector('[name="c_atasan_alasan"]'));
+      unlockEl(form.querySelector('[name="c_atasan_nama"]'));
       unlockCanvas('paraf-cuti-atasan');
-      unlockUploadForCanvas('paraf-cuti-atasan');
       const btn = document.getElementById('btn-wa-cuti-sdm');
       btn.style.display = 'block';
       btn.onclick = () => generateNextWA('cuti','atasan');
     } else if (role === 'sdm'){
-      form.querySelectorAll('[name="c_sdm_setuju"]').forEach(el => { el.disabled = false; el.style.backgroundColor=''; });
-      form.querySelector('[name="c_sdm_tanggal"]').disabled = false;
-      form.querySelector('[name="c_sdm_tanggal"]').style.backgroundColor = '';
-      form.querySelector('[name="c_sisa_berjalan"]').disabled = false;
-      form.querySelector('[name="c_sisa_lalu"]').disabled = false;
-      form.querySelector('[name="c_sisa_berjalan"]').style.backgroundColor = '';
-      form.querySelector('[name="c_sisa_lalu"]').style.backgroundColor = '';
+      form.querySelectorAll('[name="c_sdm_setuju"]').forEach(unlockEl);
+      unlockEl(form.querySelector('[name="c_sdm_tanggal"]'));
+      unlockEl(form.querySelector('[name="c_sisa_berjalan"]'));
+      unlockEl(form.querySelector('[name="c_sisa_lalu"]'));
       unlockCanvas('paraf-cuti-sdm');
-      unlockUploadForCanvas('paraf-cuti-sdm');
       const btn = document.getElementById('btn-wa-cuti-final');
       btn.style.display = 'block';
       btn.onclick = () => generateNextWA('cuti','sdm');
@@ -771,7 +918,7 @@ function setupRole(tipe, role, data){
       CURRENT.isFinal = true; CURRENT.tipe = tipe;
       const submit = form.querySelector('.btn-submit');
       submit.style.display = 'block';
-      submit.disabled = true; // terkunci sampai cetak
+      submit.disabled = true;
       const printB = form.querySelector('.btn-print');
       printB.style.display = 'block';
       printB.disabled = false;
@@ -780,20 +927,15 @@ function setupRole(tipe, role, data){
     }
   } else if (tipe === 'tugas'){
     if (role === 'pegawai'){
-      form.querySelector('[name="t_nama_pegawai_ditugaskan"]').disabled = false;
-      form.querySelector('[name="t_nama_pegawai_ditugaskan"]').style.backgroundColor = '';
+      unlockEl(form.querySelector('[name="t_nama_pegawai_ditugaskan"]'));
       unlockCanvas('canvas-tugas-pegawai');
-      unlockUploadForCanvas('canvas-tugas-pegawai');
       const btn = document.getElementById('btn-wa-tugas-mengetahui');
       btn.style.display = 'block';
       btn.onclick = () => generateNextWA('tugas','pegawai');
     } else if (role === 'mengetahui'){
-      form.querySelector('[name="t_tanggal_mengetahui"]').disabled = false;
-      form.querySelector('[name="t_nama_mengetahui"]').disabled = false;
-      form.querySelector('[name="t_tanggal_mengetahui"]').style.backgroundColor = '';
-      form.querySelector('[name="t_nama_mengetahui"]').style.backgroundColor = '';
+      unlockEl(form.querySelector('[name="t_tanggal_mengetahui"]'));
+      unlockEl(form.querySelector('[name="t_nama_mengetahui"]'));
       unlockCanvas('canvas-tugas-mengetahui');
-      unlockUploadForCanvas('canvas-tugas-mengetahui');
       const btn = document.getElementById('btn-wa-tugas-final');
       btn.style.display = 'block';
       btn.onclick = () => generateNextWA('tugas','mengetahui');
@@ -812,7 +954,7 @@ function setupRole(tipe, role, data){
 }
 
 // ============================================================
-// PRINT → AFTER PRINT UNLOCK SUBMIT
+// PRINT → UNLOCK SUBMIT
 // ============================================================
 function printForm(tabId){
   const sec = document.getElementById('form-' + tabId);
@@ -835,16 +977,17 @@ function unlockFinalSubmit(){
   }
 }
 
-// Dengar afterprint (berbagai browser)
 window.addEventListener('afterprint', unlockFinalSubmit);
 if (window.matchMedia){
-  window.matchMedia('print').addEventListener?.('change', (mql) => {
-    if (!mql.matches) unlockFinalSubmit();
-  });
+  try {
+    window.matchMedia('print').addEventListener('change', (mql) => {
+      if (!mql.matches) unlockFinalSubmit();
+    });
+  } catch(_){}
 }
 
 // ============================================================
-// SUBMIT FORM
+// SUBMIT
 // ============================================================
 function validateDates(form){
   const inputs = form.querySelectorAll('input.date-input:not([disabled])');
@@ -892,6 +1035,11 @@ function applyDateMask(input){
   });
 }
 
+function cbVal(form, name){
+  const el = form.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : '';
+}
+
 async function handleSubmit(tipe, form){
   if (!validateDates(form)) return;
   const btn = form.querySelector('.btn-submit');
@@ -900,6 +1048,7 @@ async function handleSubmit(tipe, form){
   btn.textContent = 'Mengirim & generate PDF...';
 
   const fd = new FormData(form);
+  const printHtml = buildPdfHtml(tipe);
   let data;
   if (tipe === 'cuti'){
     data = {
@@ -910,16 +1059,17 @@ async function handleSubmit(tipe, form){
       mulai: toISO(fd.get('c_mulai')), selesai: toISO(fd.get('c_selesai')),
       total: fd.get('c_total'), alasan: fd.get('c_alasan'),
       pengganti_nama: fd.get('c_pengganti_nama'), pengganti_jabatan: fd.get('c_pengganti_jabatan'),
-      atasan_setuju: fd.get('c_atasan_setuju') || '',
+      atasan_setuju: cbVal(form, 'c_atasan_setuju'),
       atasan_alasan: fd.get('c_atasan_alasan'),
       atasan_nama: fd.get('c_atasan_nama'),
-      sdm_setuju: fd.get('c_sdm_setuju') || '',
+      sdm_setuju: cbVal(form, 'c_sdm_setuju'),
       sdm_tanggal: fd.get('c_sdm_tanggal'),
       sisa_berjalan: fd.get('c_sisa_berjalan'), sisa_lalu: fd.get('c_sisa_lalu'),
       ttd_nama: fd.get('c_ttd_nama'), ttd_tanggal: toISO(fd.get('c_ttd_tanggal')),
       sig_pemohon: getCanvasData('canvas-cuti-pemohon'),
       paraf_atasan: getCanvasData('paraf-cuti-atasan'),
-      paraf_sdm: getCanvasData('paraf-cuti-sdm')
+      paraf_sdm: getCanvasData('paraf-cuti-sdm'),
+      printHtml: printHtml
     };
   } else {
     data = {
@@ -936,7 +1086,8 @@ async function handleSubmit(tipe, form){
       nama_mengetahui: fd.get('t_nama_mengetahui'),
       sig_pemberi: getCanvasData('canvas-tugas-pemberi'),
       sig_pegawai: getCanvasData('canvas-tugas-pegawai'),
-      sig_mengetahui: getCanvasData('canvas-tugas-mengetahui')
+      sig_mengetahui: getCanvasData('canvas-tugas-mengetahui'),
+      printHtml: printHtml
     };
   }
 
@@ -971,7 +1122,6 @@ window.addEventListener('load', () => {
     e.preventDefault(); handleSubmit('tugas', e.target);
   });
 
-  // Parse URL
   const params = new URLSearchParams(window.location.search);
   const id = params.get('id');
   const tipe = params.get('form');
@@ -984,19 +1134,17 @@ window.addEventListener('load', () => {
 
   if (id && tipe && role){
     CURRENT = { tipe, role, id, isFinal: role === 'final' };
-    // Load data via JSONP
     fetchData(id, (res) => {
       if (!res){
-        alert('Data tidak ditemukan atau sudah kedaluwarsa. Silakan minta link baru.');
+        alert('⚠️ Data tidak ditemukan atau sudah kedaluwarsa. Silakan minta link baru dari pengirim.');
         return;
       }
       setupRole(tipe, role, res.data);
     });
   } else {
-    // Pemohon mode: form baru
+    // PEMOHON MODE — lock bagian non-pemohon
     CURRENT = { tipe: null, role: 'pemohon', id: null, isFinal: false };
-    // Tidak ada lock; semua bisa diedit
-    // Tombol WA aktif
+    lockPemohonSections();
   }
 });
 
