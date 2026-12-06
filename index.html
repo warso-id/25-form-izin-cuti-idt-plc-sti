@@ -513,20 +513,6 @@
     }
 
     // ==========================================
-    // UTILITAS: FORMAT NOMOR WHATSAPP
-    // ==========================================
-    function formatWANumber(input) {
-        if (!input) return null;
-        let num = input.replace(/\D/g, ''); // Hanya ambil angka
-        if (num.startsWith('0')) {
-            num = '62' + num.slice(1);
-        } else if (num.startsWith('8')) {
-            num = '62' + num;
-        }
-        return num;
-    }
-
-    // ==========================================
     // UTILITAS: CANVAS (Kompresi untuk URL)
     // ==========================================
     function getCompressedCanvas(id) {
@@ -623,24 +609,14 @@
     }
 
     // ==========================================
-    // LOGIKA LINK WHATSAPP & PENGUNCIAN
+    // LOGIKA LINK WHATSAPP & PENGUNCIAN (DIPERBARUI)
     // ==========================================
     function startWA(tipe, targetRole) {
-        // Minta nomor WA tujuan
-        const inputWa = prompt("Masukkan Nomor WhatsApp tujuan (contoh: 08123456789):");
-        if (!inputWa) return; // Batal jika kosong
-        
-        const targetWa = formatWANumber(inputWa);
-        if (!targetWa) {
-            alert("Nomor WhatsApp tidak valid!");
-            return;
-        }
-
         const data = getFormData(tipe);
         const encoded = encodeData(data);
         
-        // BASE URL SESUAI PERMINTAAN
-        const baseUrl = `https://warso-id.github.io/25-form-izin-cuti-idt-plc-sti/${targetWa}`;
+        // Base URL tanpa nomor WA
+        const baseUrl = `https://warso-id.github.io/25-form-izin-cuti-idt-plc-sti/`;
         
         let targetLabel = '';
         if (targetRole === 'atasan') targetLabel = 'Atasan Langsung';
@@ -649,22 +625,14 @@
         const link = `${baseUrl}?form=${tipe}&role=${targetRole}&data=${encoded}`;
         const text = `Halo, terdapat formulir ${tipe.toUpperCase()} yang membutuhkan tindakan Anda (Tahap: ${targetLabel}).\nSilakan buka tautan berikut:\n${link}`;
         
-        window.open(`https://wa.me/${targetWa}?text=${encodeURIComponent(text)}`, '_blank');
+        // Langsung buka WhatsApp ke layar pemilihan kontak (hanya bisa pilih 1)
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
 
     function generateNextWA(tipe, currentRole) {
-        const inputWa = prompt("Masukkan Nomor WhatsApp tujuan untuk tahap selanjutnya:");
-        if (!inputWa) return;
-        
-        const targetWa = formatWANumber(inputWa);
-        if (!targetWa) {
-            alert("Nomor WhatsApp tidak valid!");
-            return;
-        }
-
         const newData = getFormData(tipe);
         const encoded = encodeData(newData);
-        const baseUrl = `https://warso-id.github.io/25-form-izin-cuti-idt-plc-sti/${targetWa}`;
+        const baseUrl = `https://warso-id.github.io/25-form-izin-cuti-idt-plc-sti/`;
         
         let nextRole = 'final';
         let nextLabel = 'Pemohon';
@@ -680,7 +648,8 @@
         const link = `${baseUrl}?form=${tipe}&role=${nextRole}&data=${encoded}`;
         const text = `Halo, formulir ${tipe.toUpperCase()} telah diperbarui. Silakan buka tautan berikut untuk melanjutkan (Tahap: ${nextLabel}):\n${link}`;
         
-        window.open(`https://wa.me/${targetWa}?text=${encodeURIComponent(text)}`, '_blank');
+        // Langsung buka WhatsApp ke layar pemilihan kontak (hanya bisa pilih 1)
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
         
         // Set device ini ke status final agar tombol Kirim Data & Print muncul
         setTimeout(() => {
@@ -692,20 +661,15 @@
         const form = document.getElementById(tipe === 'cuti' ? 'cutiForm' : 'tugasForm');
         const banner = document.getElementById('role-banner');
         
-        // Sembunyikan Tab Navigasi
         document.getElementById('main-tabs').style.display = 'none';
-        
-        // Tampilkan Banner
         banner.style.display = 'block';
         banner.innerHTML = `<b>MODE ${role.toUpperCase()}</b> - Silakan isi bagian Anda. <br><a onclick="window.location.href=window.location.href.split('?')[0]">Kembali ke Form Baru</a>`;
         
-        // 1. KUNCI SEMUA INPUT
         form.querySelectorAll('input, textarea').forEach(el => {
             el.disabled = true;
             el.style.backgroundColor = '#f4f4f4';
         });
         
-        // Kunci Canvas
         form.querySelectorAll('canvas').forEach(c => {
             c.style.pointerEvents = 'none';
             c.parentElement.style.opacity = '0.6';
@@ -713,17 +677,14 @@
             if (clearBtn) clearBtn.style.display = 'none';
         });
         
-        // 2. SEMBUNYIKAN TOMBOL UTAMA
         form.querySelector('.btn-submit').style.display = 'none';
         form.querySelector('.btn-print').style.display = 'none';
         form.querySelectorAll('.btn-wa').forEach(btn => btn.style.display = 'none');
         
-        // 3. ISI DATA DARI URL
         applyData(tipe, data);
 
         let nextWaBtnId = '';
         
-        // 4. BUKA KUNCI SESUAI ROLE
         if (tipe === 'cuti') {
             if (role === 'atasan') {
                 form.querySelectorAll('[name="c_atasan_setuju"]').forEach(el => el.disabled = false);
@@ -778,7 +739,6 @@
             }
         }
         
-        // Tampilkan Tombol WA untuk tahap selanjutnya
         if (nextWaBtnId) {
             const nextBtn = document.getElementById(nextWaBtnId);
             nextBtn.style.display = 'block';
@@ -790,11 +750,9 @@
     // LOGIKA UTAMA SAAT HALAMAN DIMUAT
     // ==========================================
     window.addEventListener('load', () => {
-        // Init Canvas & Mask
         canvasConfigs.forEach(cfg => initCanvas(cfg.id, cfg.locked));
         document.querySelectorAll('input.date-input').forEach(applyDateMask);
 
-        // Cek URL Parameters (Temporary Link)
         const urlParams = new URLSearchParams(window.location.search);
         const tipe = urlParams.get('form');
         const role = urlParams.get('role');
@@ -803,10 +761,8 @@
         if (tipe && role && dataStr) {
             const data = decodeData(dataStr);
             if (data) {
-                // Pindah ke tab yang sesuai
                 document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
                 document.getElementById('form-' + tipe).classList.add('active');
-                // Setup hak akses role
                 setupRole(tipe, role, data);
             }
         }
@@ -1037,7 +993,7 @@
             body: JSON.stringify(data)
         }).then(() => {
             alert('Data berhasil dikirim & disinkronkan ke Spreadsheet!');
-            window.location.href = window.location.href.split('?')[0]; // Kembali ke form kosong
+            window.location.href = window.location.href.split('?')[0];
         }).catch(err => {
             alert('Terjadi kesalahan jaringan: ' + err);
             btn.disabled = false;
