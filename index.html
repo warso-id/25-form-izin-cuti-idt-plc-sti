@@ -83,7 +83,7 @@
         .two-col { display: flex; gap: 30px; margin-bottom: 15px; }
         .section-title { font-weight: bold; margin-bottom: 10px; margin-top: 20px; font-size: 14px; text-transform: uppercase; }
 
-        /* Tanda Tangan */
+        /* Tanda Tangan Utama */
         .signature-area { margin-top: 20px; text-align: left; }
         .sig-box { width: 100%; max-width: 400px; text-align: left; margin-right: auto; margin-left: 0; }
         .canvas-container { position: relative; touch-action: none; margin-top: 5px; margin-left: 0; width: 100%; }
@@ -112,6 +112,11 @@
         .mengetahui-block .row .input-wrapper { flex: 0 0 auto; width: 120px; }
         .mengetahui-block .row input.date-input { width: 100% !important; }
         .mengetahui-block .sig-box { margin-right: auto; }
+
+        /* Paraf Box (Kecil) */
+        .paraf-wrapper { display: flex; align-items: center; gap: 10px; margin-top: 5px; flex-wrap: wrap; }
+        .paraf-canvas-container { width: 150px; height: 60px; position: relative; touch-action: none; }
+        .paraf-canvas-container canvas { width: 100%; height: 100%; border: 1px dashed #666; background: #fafafa; cursor: crosshair; display: block; }
 
         /* Tombol Aksi */
         .action-buttons { display: flex; gap: 10px; margin-top: 30px; flex-wrap: wrap; }
@@ -160,7 +165,6 @@
             }
             .container { box-shadow: none !important; margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; border-radius: 0; }
 
-            /* Sembunyikan elemen UI saat print */
             .tabs, .action-buttons, .btn-clear, .file-upload-wrapper, .role-banner { display: none !important; }
             .form-section { display: none !important; }
             .form-section.active { display: block !important; }
@@ -193,7 +197,6 @@
 
             textarea { border: 1px dotted #000 !important; font-size: 11px !important; min-height: 30px !important; padding: 2px !important; }
 
-            /* Hilangkan efek disabled saat print */
             input:disabled, textarea:disabled {
                 background: transparent !important;
                 color: #000 !important;
@@ -224,6 +227,11 @@
 
             input.sig-name { height: 16px !important; font-size: 11px !important; margin-top: 2px !important; margin-bottom: 2px !important; border-bottom: 1px dotted #000 !important; }
 
+            /* Paraf Print */
+            .paraf-wrapper { margin-top: 2px !important; gap: 5px !important; }
+            .paraf-canvas-container { width: 100px !important; height: 40px !important; }
+            .paraf-canvas-container canvas { width: 100px !important; height: 40px !important; }
+
             /* Footer TTD Print */
             .sig-footer { display: flex !important; flex-wrap: nowrap !important; justify-content: flex-start !important; align-items: center !important; gap: 4px !important; font-size: 9px !important; margin-top: 2px !important; text-align: left !important; white-space: nowrap !important; }
             .sig-footer > span { white-space: nowrap !important; flex-shrink: 0 !important; }
@@ -250,7 +258,6 @@
 <body>
 
 <div class="container">
-    <!-- Banner Tanda Mode Akses (Atasan / SDM / Pegawai) -->
     <div id="role-banner" class="role-banner"></div>
 
     <div class="tabs" id="main-tabs">
@@ -315,8 +322,9 @@
             <div class="row"><div class="label">Nama</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_pengganti_nama"></div></div>
             <div class="row"><div class="label">Jabatan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_pengganti_jabatan"></div></div>
 
-            <!-- Bagian Atasan -->
+            <!-- Bagian Atasan & SDM -->
             <div class="two-col" style="margin-top: 20px;">
+                <!-- Atasan -->
                 <div class="col">
                     <div class="section-title">PERSETUJUAN ATASAN LANGSUNG</div>
                     <div class="checkbox-group" style="gap: 15px;">
@@ -326,7 +334,19 @@
                     <div class="row"><div class="label" style="width: 180px; font-weight: normal;">Alasan penolakan (jika ada):</div></div>
                     <div class="input-wrapper" style="margin-top: 5px;"><input type="text" name="c_atasan_alasan"></div>
                     <div class="row" style="margin-top: 15px;"><div class="label" style="width: 120px;">Nama dan Paraf:</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_atasan_nama"></div></div>
+                    
+                    <div class="paraf-wrapper">
+                        <div class="paraf-canvas-container">
+                            <canvas id="canvas-cuti-atasan-paraf" width="300" height="120"></canvas>
+                            <button type="button" class="btn-clear" onclick="clearCanvas('canvas-cuti-atasan-paraf')">Hapus</button>
+                        </div>
+                        <div class="file-upload-wrapper">
+                            <label>Upload Paraf: </label>
+                            <input type="file" accept="image/png, image/jpeg" onchange="uploadSig(event, 'canvas-cuti-atasan-paraf')">
+                        </div>
+                    </div>
                 </div>
+                <!-- SDM -->
                 <div class="col">
                     <div class="section-title">• DIKETAHUI BAGIAN SDM</div>
                     <div class="checkbox-group" style="gap: 15px;">
@@ -334,6 +354,18 @@
                         <label class="checkbox-item"><input type="checkbox" name="c_sdm_setuju" value="Tidak Disetujui"> Tidak Disetujui</label>
                     </div>
                     <div class="row"><div class="label" style="width: 120px; font-weight: normal;">Tanggal & Paraf:</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_sdm_tanggal"></div></div>
+                    
+                    <div class="paraf-wrapper">
+                        <div class="paraf-canvas-container">
+                            <canvas id="canvas-cuti-sdm-paraf" width="300" height="120"></canvas>
+                            <button type="button" class="btn-clear" onclick="clearCanvas('canvas-cuti-sdm-paraf')">Hapus</button>
+                        </div>
+                        <div class="file-upload-wrapper">
+                            <label>Upload Paraf: </label>
+                            <input type="file" accept="image/png, image/jpeg" onchange="uploadSig(event, 'canvas-cuti-sdm-paraf')">
+                        </div>
+                    </div>
+                    
                     <p style="margin-top: 10px; font-weight: bold; font-style: italic; font-size: 13px;">Kepala Bagian SDM Universitas Prof. Dr. Moestopo (Beragama)</p>
                 </div>
             </div>
@@ -381,13 +413,12 @@
             </div>
 
             <div class="action-buttons">
-                <!-- Tombol Kirim Data & Cetak (Terkunci di awal) -->
                 <button type="submit" class="btn btn-submit" disabled>Kirim Data ke Sheets</button>
                 <button type="button" class="btn btn-print" onclick="printForm('cuti')" disabled>Cetak (Print)</button>
                 
-                <!-- Tombol WhatsApp Bertahap -->
                 <button type="button" class="btn btn-wa" id="btn-wa-cuti-atasan" onclick="startWA('cuti', 'atasan')">Kirim ke Atasan via WA</button>
-                <button type="button" class="btn btn-wa" id="btn-wa-cuti-sdm" style="display:none;">Simpan & Kirim ke Kepegawaian</button>
+                <button type="button" class="btn btn-wa" id="btn-wa-cuti-kepegawaian" style="display:none;">Simpan & Kirim ke Kepegawaian</button>
+                <button type="button" class="btn btn-wa" id="btn-wa-cuti-sdm" style="display:none;">Simpan & Kirim ke SDM</button>
                 <button type="button" class="btn btn-wa" id="btn-wa-cuti-final" style="display:none;">Simpan & Kembalikan ke Pemohon</button>
             </div>
         </form>
@@ -436,6 +467,10 @@
                             <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-pemberi')">Hapus</button>
                         </div>
                         <input type="text" name="t_nama_pemberi_tugas" class="sig-name" placeholder="Ketik Nama...">
+                        <div class="file-upload-wrapper">
+                            <label>Upload TTD: </label>
+                            <input type="file" accept="image/png, image/jpeg" onchange="uploadSig(event, 'canvas-tugas-pemberi')">
+                        </div>
                         <div class="sig-footer">
                             <span>(Tanda tangan &amp; Nama Jelas)</span>
                             <span class="date-inline">Tgl: <input type="text" name="t_tanggal_pemberi" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10"></span>
@@ -451,6 +486,10 @@
                             <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-pegawai')">Hapus</button>
                         </div>
                         <input type="text" name="t_nama_pegawai_ditugaskan" class="sig-name" placeholder="Ketik Nama...">
+                        <div class="file-upload-wrapper">
+                            <label>Upload TTD: </label>
+                            <input type="file" accept="image/png, image/jpeg" onchange="uploadSig(event, 'canvas-tugas-pegawai')">
+                        </div>
                         <div class="sig-footer">
                             <span>(Tanda tangan &amp; Nama Jelas)</span>
                         </div>
@@ -474,6 +513,10 @@
                         <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-mengetahui')">Hapus</button>
                     </div>
                     <input type="text" name="t_nama_mengetahui" class="sig-name" placeholder="Ketik Nama & Jabatan...">
+                    <div class="file-upload-wrapper">
+                        <label>Upload TTD: </label>
+                        <input type="file" accept="image/png, image/jpeg" onchange="uploadSig(event, 'canvas-tugas-mengetahui')">
+                    </div>
                     <div class="sig-footer">
                         <span style="display:block; width:100%; text-align:left; white-space:nowrap;">(Jabatan Atasan Langsung / Kepala Bagian SDM)</span>
                     </div>
@@ -486,11 +529,9 @@
             </div>
 
             <div class="action-buttons">
-                <!-- Tombol Kirim Data & Cetak (Terkunci di awal) -->
                 <button type="submit" class="btn btn-submit" disabled>Kirim Data ke Sheets</button>
                 <button type="button" class="btn btn-print" onclick="printForm('tugas')" disabled>Cetak (Print)</button>
                 
-                <!-- Tombol WhatsApp Bertahap -->
                 <button type="button" class="btn btn-wa" id="btn-wa-tugas-pegawai" onclick="startWA('tugas', 'pegawai')">Kirim ke Pegawai via WA</button>
                 <button type="button" class="btn btn-wa" id="btn-wa-tugas-mengetahui" style="display:none;">Simpan & Kirim ke Mengetahui</button>
                 <button type="button" class="btn btn-wa" id="btn-wa-tugas-final" style="display:none;">Simpan & Kembalikan ke Pemohon</button>
@@ -510,6 +551,22 @@
     }
     function decodeData(str) {
         try { return JSON.parse(decodeURIComponent(escape(atob(str)))); } catch(e) { return null; }
+    }
+
+    // ==========================================
+    // UTILITAS: CHECKBOX EKSKLUSIF (Hanya 1 Pilihan)
+    // ==========================================
+    function makeExclusive(name) {
+        const checkboxes = document.querySelectorAll(`input[name="${name}"]`);
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', function() {
+                if (this.checked) {
+                    checkboxes.forEach(other => {
+                        if (other !== this) other.checked = false;
+                    });
+                }
+            });
+        });
     }
 
     // ==========================================
@@ -573,6 +630,8 @@
         
         if (tipe === 'cuti') {
             data['sig_cuti'] = getCompressedCanvas('canvas-cuti-pemohon');
+            data['sig_atasan_paraf'] = getCompressedCanvas('canvas-cuti-atasan-paraf');
+            data['sig_sdm_paraf'] = getCompressedCanvas('canvas-cuti-sdm-paraf');
         } else {
             data['sig_pemberi'] = getCompressedCanvas('canvas-tugas-pemberi');
             data['sig_pegawai'] = getCompressedCanvas('canvas-tugas-pegawai');
@@ -599,9 +658,11 @@
             }
         }
         
-        if (tipe === 'cuti' && data.sig_cuti) {
-            loadCanvasFromBase64('canvas-cuti-pemohon', data.sig_cuti);
-        } else if (tipe === 'tugas') {
+        if (tipe === 'cuti') {
+            if (data.sig_cuti) loadCanvasFromBase64('canvas-cuti-pemohon', data.sig_cuti);
+            if (data.sig_atasan_paraf) loadCanvasFromBase64('canvas-cuti-atasan-paraf', data.sig_atasan_paraf);
+            if (data.sig_sdm_paraf) loadCanvasFromBase64('canvas-cuti-sdm-paraf', data.sig_sdm_paraf);
+        } else {
             if (data.sig_pemberi) loadCanvasFromBase64('canvas-tugas-pemberi', data.sig_pemberi);
             if (data.sig_pegawai) loadCanvasFromBase64('canvas-tugas-pegawai', data.sig_pegawai);
             if (data.sig_mengetahui) loadCanvasFromBase64('canvas-tugas-mengetahui', data.sig_mengetahui);
@@ -609,51 +670,76 @@
     }
 
     // ==========================================
-    // LOGIKA LINK WHATSAPP & PENGUNCIAN (DIPERBARUI)
+    // FUNGSI UNLOCK CANVAS
+    // ==========================================
+    function unlockCanvas(id) {
+        const c = document.getElementById(id);
+        if (!c) return;
+        c.style.pointerEvents = 'auto';
+        
+        const clearBtn = c.parentElement.querySelector('.btn-clear');
+        if (clearBtn) clearBtn.style.display = 'block';
+        
+        const container = c.closest('.canvas-container') || c.closest('.paraf-canvas-container');
+        if (container) container.style.opacity = '1';
+        
+        const parentBox = c.closest('.sig-box') || c.closest('.paraf-wrapper') || c.closest('.col');
+        if (parentBox) {
+            const fileInput = parentBox.querySelector('.file-upload-wrapper input[type="file"]');
+            if (fileInput) fileInput.disabled = false;
+        }
+    }
+
+    // ==========================================
+    // LOGIKA LINK WHATSAPP & PENGUNCIAN
     // ==========================================
     function startWA(tipe, targetRole) {
         const data = getFormData(tipe);
         const encoded = encodeData(data);
         
-        // Base URL tanpa nomor WA
-        const baseUrl = `https://warso-id.github.io/25-form-izin-cuti-idt-plc-sti/`;
+        let targetPath = '';
+        if (tipe === 'cuti') {
+            if (targetRole === 'atasan') targetPath = 'persetujuan-atasan-langsung';
+            else if (targetRole === 'kepegawaian') targetPath = 'catatan-bagian-kepegawaian';
+            else if (targetRole === 'sdm') targetPath = 'diketahui-bagian-sdm-updm(b)';
+        } else if (tipe === 'tugas') {
+            if (targetRole === 'pegawai') targetPath = 'tanda-tangan-pegawai-yang-ditugaskan';
+            else if (targetRole === 'mengetahui') targetPath = 'tanda-tangan-mengetahui-atasan-langsung';
+        }
         
-        let targetLabel = '';
-        if (targetRole === 'atasan') targetLabel = 'Atasan Langsung';
-        if (targetRole === 'pegawai') targetLabel = 'Pegawai yang Ditugaskan';
-        
+        const baseUrl = `https://warso-id.github.io/25-form-izin-cuti-idt-plc-sti/${targetPath}`;
         const link = `${baseUrl}?form=${tipe}&role=${targetRole}&data=${encoded}`;
+        
+        let targetLabel = targetRole.toUpperCase();
         const text = `Halo, terdapat formulir ${tipe.toUpperCase()} yang membutuhkan tindakan Anda (Tahap: ${targetLabel}).\nSilakan buka tautan berikut:\n${link}`;
         
-        // Langsung buka WhatsApp ke layar pemilihan kontak (hanya bisa pilih 1)
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
 
     function generateNextWA(tipe, currentRole) {
         const newData = getFormData(tipe);
         const encoded = encodeData(newData);
-        const baseUrl = `https://warso-id.github.io/25-form-izin-cuti-idt-plc-sti/`;
         
         let nextRole = 'final';
-        let nextLabel = 'Pemohon';
+        let targetPath = '';
         
         if (tipe === 'cuti') {
-            if (currentRole === 'atasan') { nextRole = 'sdm'; nextLabel = 'Kepegawaian (SDM)'; }
-            else if (currentRole === 'sdm') { nextRole = 'final'; nextLabel = 'Pemohon'; }
+            if (currentRole === 'atasan') { nextRole = 'kepegawaian'; targetPath = 'catatan-bagian-kepegawaian'; }
+            else if (currentRole === 'kepegawaian') { nextRole = 'sdm'; targetPath = 'diketahui-bagian-sdm-updm(b)'; }
+            else if (currentRole === 'sdm') { nextRole = 'final'; targetPath = ''; }
         } else {
-            if (currentRole === 'pegawai') { nextRole = 'mengetahui'; nextLabel = 'Atasan (Mengetahui)'; }
-            else if (currentRole === 'mengetahui') { nextRole = 'final'; nextLabel = 'Pemohon'; }
+            if (currentRole === 'pegawai') { nextRole = 'mengetahui'; targetPath = 'tanda-tangan-mengetahui-atasan-langsung'; }
+            else if (currentRole === 'mengetahui') { nextRole = 'final'; targetPath = ''; }
         }
         
+        const baseUrl = `https://warso-id.github.io/25-form-izin-cuti-idt-plc-sti/${targetPath}`;
         const link = `${baseUrl}?form=${tipe}&role=${nextRole}&data=${encoded}`;
-        const text = `Halo, formulir ${tipe.toUpperCase()} telah diperbarui. Silakan buka tautan berikut untuk melanjutkan (Tahap: ${nextLabel}):\n${link}`;
+        const text = `Halo, formulir ${tipe.toUpperCase()} telah diperbarui. Silakan buka tautan berikut untuk melanjutkan (Tahap: ${nextRole.toUpperCase()}):\n${link}`;
         
-        // Langsung buka WhatsApp ke layar pemilihan kontak (hanya bisa pilih 1)
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
         
-        // Set device ini ke status final agar tombol Kirim Data & Print muncul
         setTimeout(() => {
-            window.location.href = `${baseUrl}?form=${tipe}&role=final&data=${encoded}`;
+            window.location.href = `https://warso-id.github.io/25-form-izin-cuti-idt-plc-sti/?form=${tipe}&role=final&data=${encoded}`;
         }, 1000);
     }
 
@@ -690,51 +776,53 @@
                 form.querySelectorAll('[name="c_atasan_setuju"]').forEach(el => el.disabled = false);
                 form.querySelector('[name="c_atasan_alasan"]').disabled = false;
                 form.querySelector('[name="c_atasan_nama"]').disabled = false;
-                nextWaBtnId = 'btn-wa-cuti-sdm';
-            } else if (role === 'sdm') {
+                unlockCanvas('canvas-cuti-atasan-paraf');
+                nextWaBtnId = 'btn-wa-cuti-kepegawaian';
+            } else if (role === 'kepegawaian') {
                 form.querySelector('[name="c_sisa_berjalan"]').disabled = false;
                 form.querySelector('[name="c_sisa_lalu"]').disabled = false;
+                nextWaBtnId = 'btn-wa-cuti-sdm';
+            } else if (role === 'sdm') {
+                form.querySelectorAll('[name="c_sdm_setuju"]').forEach(el => el.disabled = false);
+                form.querySelector('[name="c_sdm_tanggal"]').disabled = false;
+                unlockCanvas('canvas-cuti-sdm-paraf');
                 nextWaBtnId = 'btn-wa-cuti-final';
             } else if (role === 'final') {
                 form.querySelector('.btn-submit').style.display = 'block';
-                form.querySelector('.btn-submit').disabled = false;
-                form.querySelector('.btn-submit').style.backgroundColor = '#28a745';
-                form.querySelector('.btn-submit').style.opacity = '1';
+                form.querySelector('.btn-submit').disabled = true;
+                form.querySelector('.btn-submit').innerText = 'Cetak dulu untuk aktivasi';
+                form.querySelector('.btn-submit').style.backgroundColor = '#6c757d';
+                form.querySelector('.btn-submit').style.opacity = '0.6';
                 
                 form.querySelector('.btn-print').style.display = 'block';
                 form.querySelector('.btn-print').disabled = false;
                 form.querySelector('.btn-print').style.backgroundColor = '#007bff';
                 
-                banner.innerHTML = `<b>MODE FINAL</b> - Semua persetujuan selesai. Silakan Kirim Data atau Cetak. <br><a onclick="window.location.href=window.location.href.split('?')[0]">Kembali ke Form Baru</a>`;
+                banner.innerHTML = `<b>MODE FINAL</b> - Silakan Cetak/PDF terlebih dahulu untuk membuka tombol Kirim Data. <br><a onclick="window.location.href=window.location.href.split('?')[0]">Kembali ke Form Baru</a>`;
                 return;
             }
         } else if (tipe === 'tugas') {
             if (role === 'pegawai') {
                 form.querySelector('[name="t_nama_pegawai_ditugaskan"]').disabled = false;
-                const c = document.getElementById('canvas-tugas-pegawai');
-                c.style.pointerEvents = 'auto';
-                c.parentElement.style.opacity = '1';
-                c.parentElement.querySelector('.btn-clear').style.display = 'block';
+                unlockCanvas('canvas-tugas-pegawai');
                 nextWaBtnId = 'btn-wa-tugas-mengetahui';
             } else if (role === 'mengetahui') {
                 form.querySelector('[name="t_tanggal_mengetahui"]').disabled = false;
                 form.querySelector('[name="t_nama_mengetahui"]').disabled = false;
-                const c = document.getElementById('canvas-tugas-mengetahui');
-                c.style.pointerEvents = 'auto';
-                c.parentElement.style.opacity = '1';
-                c.parentElement.querySelector('.btn-clear').style.display = 'block';
+                unlockCanvas('canvas-tugas-mengetahui');
                 nextWaBtnId = 'btn-wa-tugas-final';
             } else if (role === 'final') {
                 form.querySelector('.btn-submit').style.display = 'block';
-                form.querySelector('.btn-submit').disabled = false;
-                form.querySelector('.btn-submit').style.backgroundColor = '#28a745';
-                form.querySelector('.btn-submit').style.opacity = '1';
+                form.querySelector('.btn-submit').disabled = true;
+                form.querySelector('.btn-submit').innerText = 'Cetak dulu untuk aktivasi';
+                form.querySelector('.btn-submit').style.backgroundColor = '#6c757d';
+                form.querySelector('.btn-submit').style.opacity = '0.6';
                 
                 form.querySelector('.btn-print').style.display = 'block';
                 form.querySelector('.btn-print').disabled = false;
                 form.querySelector('.btn-print').style.backgroundColor = '#007bff';
                 
-                banner.innerHTML = `<b>MODE FINAL</b> - Semua tanda tangan selesai. Silakan Kirim Data atau Cetak. <br><a onclick="window.location.href=window.location.href.split('?')[0]">Kembali ke Form Baru</a>`;
+                banner.innerHTML = `<b>MODE FINAL</b> - Silakan Cetak/PDF terlebih dahulu untuk membuka tombol Kirim Data. <br><a onclick="window.location.href=window.location.href.split('?')[0]">Kembali ke Form Baru</a>`;
                 return;
             }
         }
@@ -750,8 +838,20 @@
     // LOGIKA UTAMA SAAT HALAMAN DIMUAT
     // ==========================================
     window.addEventListener('load', () => {
+        const canvasConfigs = [
+            { id: 'canvas-cuti-pemohon', locked: false },
+            { id: 'canvas-cuti-atasan-paraf', locked: false },
+            { id: 'canvas-cuti-sdm-paraf', locked: false },
+            { id: 'canvas-tugas-pemberi', locked: false },
+            { id: 'canvas-tugas-pegawai', locked: false },
+            { id: 'canvas-tugas-mengetahui', locked: false }
+        ];
+        
         canvasConfigs.forEach(cfg => initCanvas(cfg.id, cfg.locked));
         document.querySelectorAll('input.date-input').forEach(applyDateMask);
+        
+        makeExclusive('c_atasan_setuju');
+        makeExclusive('c_sdm_setuju');
 
         const urlParams = new URLSearchParams(window.location.search);
         const tipe = urlParams.get('form');
@@ -829,12 +929,6 @@
     }
 
     const canvases = {};
-    const canvasConfigs = [
-        { id: 'canvas-cuti-pemohon', locked: false },
-        { id: 'canvas-tugas-pemberi', locked: false },
-        { id: 'canvas-tugas-pegawai', locked: false },
-        { id: 'canvas-tugas-mengetahui', locked: false }
-    ];
 
     function initCanvas(id, isLocked) {
         const canvas = document.getElementById(id);
@@ -899,8 +993,36 @@
             document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
             activeTab.classList.add('active');
         }
-        setTimeout(() => { window.print(); }, 300);
+        
+        setTimeout(() => { 
+            window.print(); 
+            
+            // Fallback untuk browser yang tidak mendukung onafterprint dengan baik
+            setTimeout(() => {
+                const submitBtn = document.querySelector('#form-' + tabId + ' .btn-submit');
+                if (submitBtn && submitBtn.innerText === 'Cetak dulu untuk aktivasi') {
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = 'Kirim Data ke Sheets';
+                    submitBtn.style.backgroundColor = '#28a745';
+                    submitBtn.style.opacity = '1';
+                }
+            }, 1000);
+            
+        }, 300);
     }
+
+    // Event saat print dialog ditutup
+    window.onafterprint = function() {
+        const submitBtns = document.querySelectorAll('.btn-submit');
+        submitBtns.forEach(btn => {
+            if (btn.innerText === 'Cetak dulu untuk aktivasi') {
+                btn.disabled = false;
+                btn.innerText = 'Kirim Data ke Sheets';
+                btn.style.backgroundColor = '#28a745';
+                btn.style.opacity = '1';
+            }
+        });
+    };
 
     function getCheckboxValues(form, name) {
         return Array.from(form.querySelectorAll(`input[name="${name}"]:checked`)).map(cb => cb.value).join(', ');
@@ -947,7 +1069,9 @@
             sisa_lalu: formData.get('c_sisa_lalu'),
             ttd_nama: formData.get('c_ttd_nama'),
             ttd_tanggal: toISO(formData.get('c_ttd_tanggal')),
-            sig_pemohon: getCanvasData('canvas-cuti-pemohon')
+            sig_pemohon: getCanvasData('canvas-cuti-pemohon'),
+            sig_atasan_paraf: getCanvasData('canvas-cuti-atasan-paraf'),
+            sig_sdm_paraf: getCanvasData('canvas-cuti-sdm-paraf')
         };
         submitData(data, form);
     });
@@ -1001,3 +1125,5 @@
         });
     }
 </script>
+</body>
+</html>
