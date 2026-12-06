@@ -71,7 +71,6 @@ input.sig-name{width:100%!important;border:none;border-bottom:1px solid #000!imp
 .btn-print:hover{background:#0056b3}
 .btn-wa{background:#25D366;color:#fff}
 .btn-wa:hover{background:#128C7E}
-
 @media (max-width:768px){
   .container{padding:15px}
   .row{flex-direction:column;align-items:stretch;margin-bottom:12px}
@@ -94,7 +93,6 @@ input.sig-name{width:100%!important;border:none;border-bottom:1px solid #000!imp
   .sig-row{flex-wrap:wrap}
   .paraf-box{width:80px;height:34px}
 }
-
 @media print{
   @page{size:A4 portrait;margin:10mm 15mm}
   body{background:#fff!important;padding:0!important;margin:0!important;font-size:11px!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
@@ -275,7 +273,6 @@ input.sig-name{width:100%!important;border:none;border-bottom:1px solid #000!imp
       <div class="action-buttons">
         <button type="submit" class="btn btn-submit" disabled>Kirim Data ke Sheets</button>
         <button type="button" class="btn btn-print" onclick="printForm('cuti')" disabled>Cetak (Print)</button>
-        <!-- WA buttons per-role -->
         <button type="button" class="btn btn-wa" id="btn-wa-cuti-kepegawaian" onclick="startWA('cuti','kepegawaian')">Kirim ke Kepegawaian via WA</button>
         <button type="button" class="btn btn-wa" id="btn-wa-cuti-atasan" style="display:none;">Simpan &amp; Kirim ke Atasan</button>
         <button type="button" class="btn btn-wa" id="btn-wa-cuti-sdm" style="display:none;">Simpan &amp; Kirim ke SDM</button>
@@ -576,17 +573,31 @@ function applyData(tipe, data){
 // SERVER: STORE & FETCH
 // ============================================================
 function storeData(id, tipe, data, cb){
-  fetch(GAS_URL, {
+  return fetch(GAS_URL, {
     method: 'POST',
     mode: 'no-cors',
     headers: {'Content-Type':'text/plain'},
     body: JSON.stringify({action:'store', id, tipe, data})
-  }).then(() => cb && cb()).catch(() => cb && cb());
+  }).then(() => { if (cb) cb(); }).catch(() => { if (cb) cb(); });
 }
 
+// 🔥 BARU: fetchData dengan sessionStorage cache (single-use friendly)
 function fetchData(id, callback, retries){
   retries = retries === undefined ? 5 : retries;
   if (!id){ callback(null); return; }
+
+  // ✅ Cek cache sesi dulu → refresh dalam tab yang sama TIDAK menghilangkan data
+  try {
+    const cached = sessionStorage.getItem('form_' + id);
+    if (cached){
+      const obj = JSON.parse(cached);
+      if (obj && (obj.data || obj.tipe)){
+        callback(obj);
+        return;
+      }
+    }
+  } catch(_){}
+
   const cbName = 'jsonp_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
   let done = false;
   const script = document.createElement('script');
@@ -595,9 +606,22 @@ function fetchData(id, callback, retries){
     if (done) return; done = true;
     delete window[cbName];
     if (script.parentNode) script.parentNode.removeChild(script);
-    if (res && !res.error) callback(res);
-    else if (retries > 0) setTimeout(() => fetchData(id, callback, retries-1), 900);
-    else callback(null);
+
+    // ❌ not_found = sudah dikonsumsi / kadaluarsa → jangan retry
+    if (res && res.error === 'not_found'){
+      callback(res);
+      return;
+    }
+
+    if (res && !res.error){
+      // ✅ Simpan ke sessionStorage untuk antisipasi refresh
+      try { sessionStorage.setItem('form_' + id, JSON.stringify(res)); } catch(_){}
+      callback(res);
+    } else if (retries > 0){
+      setTimeout(() => fetchData(id, callback, retries-1), 900);
+    } else {
+      callback(null);
+    }
   };
 
   script.src = `${GAS_URL}?id=${encodeURIComponent(id)}&callback=${encodeURIComponent(cbName)}&_=${Date.now()}`;
@@ -646,7 +670,7 @@ async function submitToServer(action, data){
 }
 
 // ============================================================
-// BUILD PRINT HTML — FIX: nilai .value disalin ke atribut
+// BUILD PRINT HTML
 // ============================================================
 function extractPrintCSS(css){
   let result = '';
@@ -670,8 +694,6 @@ function extractPrintCSS(css){
 function buildPdfHtml(tipe){
   const original = document.getElementById('form-' + tipe);
   const section = original.cloneNode(true);
-
-  // KUNCI FIX: Sinkronkan .value (property) → atribut, karena cloneNode tidak menyalin property
   const origEls = original.querySelectorAll('input, textarea, canvas');
   const cloneEls = section.querySelectorAll('input, textarea, canvas');
 
@@ -698,11 +720,8 @@ function buildPdfHtml(tipe){
     } else if (o.tagName === 'CANVAS'){
       const img = document.createElement('img');
       try {
-        if (isCanvasBlank(o)){
-          img.style.cssText = 'display:none;';
-        } else {
-          img.src = o.toDataURL('image/png');
-        }
+        if (isCanvasBlank(o)){ img.style.cssText = 'display:none;'; }
+        else { img.src = o.toDataURL('image/png'); }
       } catch(e){ return; }
       if (o.classList.contains('sig-canvas')){
         img.style.cssText = 'display:block;width:240px;height:80px;object-fit:contain;';
@@ -713,7 +732,6 @@ function buildPdfHtml(tipe){
     }
   }
 
-  // Hapus elemen interaktif sisa
   section.querySelectorAll('.action-buttons, .btn-clear, .btn-clear-mini, .paraf-upload, .file-upload-wrapper').forEach(el => el.remove());
 
   const allCSS = Array.from(document.querySelectorAll('style')).map(s => s.textContent).join('\n');
@@ -777,28 +795,24 @@ function validateCutiRole(role, form){
     need(val('c_alasan'), 'Alasan wajib diisi');
     need(val('c_ttd_nama'), 'Nama Pemohon (TTD) wajib diisi');
     need(isValidDate(val('c_ttd_tanggal')), 'Tanggal TTD Pemohon tidak valid');
-    need(hasCanvasContent('canvas-cuti-pemohon'), 'Tanda tangan Pemohon wajib diisi (gambar/upload)');
+    need(hasCanvasContent('canvas-cuti-pemohon'), 'Tanda tangan Pemohon wajib diisi');
   }
-
   if (role === 'kepegawaian' || role === 'final'){
     need(val('c_sisa_berjalan') !== '' && +val('c_sisa_berjalan') >= 0, 'Sisa Cuti Berjalan wajib diisi (≥ 0)');
     need(val('c_sisa_lalu') !== '' && +val('c_sisa_lalu') >= 0, 'Sisa Cuti Sebelumnya wajib diisi (≥ 0)');
   }
-
   if (role === 'atasan' || role === 'final'){
     const v = cbVal(form, 'c_atasan_setuju');
     need(v, 'Pilih Disetujui / Tidak Disetujui (Atasan)');
     if (v === 'Tidak Disetujui') need(val('c_atasan_alasan'), 'Alasan penolakan wajib diisi');
     need(val('c_atasan_nama'), 'Nama Atasan wajib diisi');
-    need(hasCanvasContent('paraf-cuti-atasan'), 'Paraf Atasan wajib diisi (gambar/upload)');
+    need(hasCanvasContent('paraf-cuti-atasan'), 'Paraf Atasan wajib diisi');
   }
-
   if (role === 'sdm' || role === 'final'){
     need(cbVal(form, 'c_sdm_setuju'), 'Pilih Disetujui / Tidak Disetujui (SDM)');
     need(val('c_sdm_tanggal'), 'Tanggal SDM wajib diisi');
-    need(hasCanvasContent('paraf-cuti-sdm'), 'Paraf SDM wajib diisi (gambar/upload)');
+    need(hasCanvasContent('paraf-cuti-sdm'), 'Paraf SDM wajib diisi');
   }
-
   return errors;
 }
 
@@ -824,18 +838,15 @@ function validateTugasRole(role, form){
     need(isValidDate(val('t_tanggal_pemberi')), 'Tanggal Pemberi Tugas tidak valid');
     need(hasCanvasContent('canvas-tugas-pemberi'), 'Tanda tangan Pemberi Tugas wajib diisi');
   }
-
   if (role === 'pegawai' || role === 'final'){
     need(val('t_nama_pegawai_ditugaskan'), 'Nama Pegawai (TTD) wajib diisi');
     need(hasCanvasContent('canvas-tugas-pegawai'), 'Tanda tangan Pegawai wajib diisi');
   }
-
   if (role === 'mengetahui' || role === 'final'){
     need(val('t_nama_mengetahui'), 'Nama Mengetahui wajib diisi');
     need(isValidDate(val('t_tanggal_mengetahui')), 'Tanggal Mengetahui tidak valid');
     need(hasCanvasContent('canvas-tugas-mengetahui'), 'Tanda tangan Mengetahui wajib diisi');
   }
-
   return errors;
 }
 
@@ -850,15 +861,14 @@ function validateBeforeAction(tipe, role){
 }
 
 // ============================================================
-// WHATSAPP FLOW — pemohon → kepegawaian → atasan → sdm → final
+// WHATSAPP FLOW
 // ============================================================
 async function startWA(tipe, targetRole){
-  const roleForValidation = 'pemohon';
-  if (!validateBeforeAction(tipe, roleForValidation)) return;
+  if (!validateBeforeAction(tipe, 'pemohon')) return;
 
   const data = getFormData(tipe);
   const id = newId();
-  storeData(id, tipe, data);
+  storeData(id, tipe, data);   // fire-and-forget
 
   const link = `${BASE_URL}?id=${id}&form=${tipe}&role=${targetRole}`;
   let msg = '';
@@ -872,12 +882,11 @@ async function startWA(tipe, targetRole){
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
+// 🔥 BARU: generateNextWA pakai 2 ID terpisah (single-use per device)
 async function generateNextWA(tipe, currentRole){
   if (!validateBeforeAction(tipe, currentRole)) return;
 
   const data = getFormData(tipe);
-  const id = newId();
-  storeData(id, tipe, data);
 
   let nextRole, msg;
   if (tipe === 'cuti'){
@@ -890,16 +899,26 @@ async function generateNextWA(tipe, currentRole){
   }
   if (!nextRole) return;
 
-  const link = `${BASE_URL}?id=${id}&form=${tipe}&role=${nextRole}`;
-  window.open(`https://wa.me/?text=${encodeURIComponent(msg + link)}`, '_blank');
+  // ✅ 2 ID terpisah: 1 untuk penerima WA, 1 untuk device sendiri
+  const recipientId = newId();
+  const selfId = newId();
+  await Promise.all([
+    storeData(recipientId, tipe, data),
+    storeData(selfId, tipe, data)
+  ]);
+
+  // WA ke penerima (single-use; klik ke-2 → halaman utama)
+  const recipientLink = `${BASE_URL}?id=${recipientId}&form=${tipe}&role=${nextRole}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg + recipientLink)}`, '_blank');
+
+  // Device sendiri → selfId (single-use juga, terpisah)
   setTimeout(() => {
-    window.location.href = `${BASE_URL}?id=${id}&form=${tipe}&role=${final_or_next(nextRole)}`;
+    window.location.href = `${BASE_URL}?id=${selfId}&form=${tipe}&role=${nextRole}`;
   }, 1200);
 }
-function final_or_next(r){ return r; }
 
 // ============================================================
-// LOCK HELPERS — perbaikan: file input ikut di-enable/disable
+// LOCK HELPERS
 // ============================================================
 function lockEl(el){
   if (!el) return;
@@ -911,7 +930,6 @@ function unlockEl(el){
   el.disabled = false;
   el.style.backgroundColor = '';
 }
-
 function lockCanvas(id){
   const c = document.getElementById(id);
   if (!c) return;
@@ -922,7 +940,6 @@ function lockCanvas(id){
     const cb = container.querySelector('.btn-clear, .btn-clear-mini');
     if (cb) cb.style.display = 'none';
   }
-  // Sembunyikan + disable upload paraf
   const row = c.closest('.sig-row');
   if (row){
     const pu = row.querySelector('.paraf-upload');
@@ -932,7 +949,6 @@ function lockCanvas(id){
       if (fi) fi.disabled = true;
     }
   }
-  // Sembunyikan + disable upload TTD
   const sigBox = c.closest('.sig-box');
   if (sigBox){
     const fu = sigBox.querySelector('.file-upload-wrapper');
@@ -943,7 +959,6 @@ function lockCanvas(id){
     }
   }
 }
-
 function unlockCanvas(id){
   const c = document.getElementById(id);
   if (!c) return;
@@ -954,7 +969,6 @@ function unlockCanvas(id){
     const cb = container.querySelector('.btn-clear, .btn-clear-mini');
     if (cb) cb.style.display = 'block';
   }
-  // Tampilkan + enable upload paraf
   const row = c.closest('.sig-row');
   if (row){
     const pu = row.querySelector('.paraf-upload');
@@ -964,7 +978,6 @@ function unlockCanvas(id){
       if (fi) fi.disabled = false;
     }
   }
-  // Tampilkan + enable upload TTD (FIX UTAMA)
   const sigBox = c.closest('.sig-box');
   if (sigBox){
     const fu = sigBox.querySelector('.file-upload-wrapper');
@@ -976,34 +989,22 @@ function unlockCanvas(id){
   }
 }
 
-// ============================================================
-// LOCK PEMOHON (form baru)
-// ============================================================
 function lockPemohonSections(){
   const cutiForm = document.getElementById('cutiForm');
-  // Kepegawaian (diisi role kepegawaian)
   cutiForm.querySelectorAll('[name="c_sisa_berjalan"], [name="c_sisa_lalu"]').forEach(lockEl);
-  // Atasan
   cutiForm.querySelectorAll('[name="c_atasan_setuju"], [name="c_atasan_alasan"], [name="c_atasan_nama"]').forEach(lockEl);
   lockCanvas('paraf-cuti-atasan');
-  // SDM
   cutiForm.querySelectorAll('[name="c_sdm_setuju"], [name="c_sdm_tanggal"]').forEach(lockEl);
   lockCanvas('paraf-cuti-sdm');
-
-  // Tugas: Lock Pegawai + Mengetahui (pemberi tetap bisa isi TTD-nya sendiri)
   const tugasForm = document.getElementById('tugasForm');
   lockEl(tugasForm.querySelector('[name="t_nama_pegawai_ditugaskan"]'));
   lockCanvas('canvas-tugas-pegawai');
   lockEl(tugasForm.querySelector('[name="t_tanggal_mengetahui"]'));
   lockEl(tugasForm.querySelector('[name="t_nama_mengetahui"]'));
   lockCanvas('canvas-tugas-mengetahui');
-  // Pemberi TTD: pastikan tetap terbuka (jika sebelumnya ter-disable oleh cache)
   unlockCanvas('canvas-tugas-pemberi');
 }
 
-// ============================================================
-// SETUP ROLE
-// ============================================================
 function lockAll(form){
   form.querySelectorAll('input, textarea').forEach(lockEl);
   form.querySelectorAll('canvas').forEach(c => {
@@ -1153,7 +1154,6 @@ function applyDateMask(input){
 }
 
 async function handleSubmit(tipe, form){
-  // FIX: Enable semua field sementara agar FormData + validasi menangkap semua nilai
   const disabledCache = [];
   form.querySelectorAll('input:disabled, textarea:disabled').forEach(el => {
     disabledCache.push(el);
@@ -1161,7 +1161,6 @@ async function handleSubmit(tipe, form){
   });
 
   try {
-    // Validasi penuh dengan role = final
     const errors = tipe === 'cuti' ? validateCutiRole('final', form) : validateTugasRole('final', form);
     if (errors.length){
       alert('⚠️ Mohon lengkapi:\n\n• ' + errors.join('\n• '));
@@ -1173,7 +1172,6 @@ async function handleSubmit(tipe, form){
     btn.disabled = true;
     btn.textContent = 'Mengirim & generate PDF...';
 
-    // FIX: build PDF SEBELUM FormData supaya pasti menangkap state
     const printHtml = buildPdfHtml(tipe);
     const fd = new FormData(form);
 
@@ -1222,12 +1220,15 @@ async function handleSubmit(tipe, form){
     const action = tipe === 'cuti' ? 'submit_cuti' : 'submit_tugas';
     const res = await submitToServer(action, data);
 
-    if (res.status === 'success'){
-      const pdfLink = res.pdfUrl && res.pdfUrl !== '-' ? `\n\nPDF: ${res.pdfUrl}` : '';
-      alert('✅ Data & PDF berhasil disimpan!' + pdfLink);
-      window.location.href = window.location.pathname;
-    } else if (res.status === 'sent'){
-      alert('✅ Data terkirim! PDF sedang dibuat di folder Drive.');
+    if (res.status === 'success' || res.status === 'sent'){
+      // 🔥 BARU: hapus cache sesi agar URL tidak bisa diakses lagi
+      if (CURRENT && CURRENT.id){
+        try { sessionStorage.removeItem('form_' + CURRENT.id); } catch(_){}
+      }
+      const pdfLink = (res.pdfUrl && res.pdfUrl !== '-') ? `\n\nPDF: ${res.pdfUrl}` : '';
+      alert((res.status === 'success'
+        ? '✅ Data & PDF berhasil disimpan!'
+        : '✅ Data terkirim! PDF sedang dibuat di folder Drive.') + pdfLink);
       window.location.href = window.location.pathname;
     } else {
       alert('❌ Gagal: ' + (res.message || 'Coba lagi.'));
@@ -1266,8 +1267,10 @@ window.addEventListener('load', () => {
   if (id && tipe && role){
     CURRENT = { tipe, role, id, isFinal: role === 'final' };
     fetchData(id, (res) => {
-      if (!res){
-        alert('⚠️ Data tidak ditemukan atau sudah kedaluwarsa. Silakan minta link baru dari pengirim.');
+      // 🔥 BARU: not_found (klik ke-2 / link kadaluarsa) → halaman utama
+      if (!res || res.error === 'not_found'){
+        alert('⚠️ Link sudah digunakan atau kadaluarsa.\nAnda akan diarahkan ke halaman utama.');
+        window.location.href = window.location.pathname;
         return;
       }
       setupRole(tipe, role, res.data);
