@@ -1,1003 +1,1011 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Formulir UPDM</title>
-    <style>
-        /* CSS Reset & Dasar */
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Times New Roman', Times, serif; }
-        body { background-color: #f0f0f0; padding: 20px; color: #000; font-size: 14px; }
-        .container { max-width: 850px; margin: 0 auto; background: #fff; padding: 40px; box-shadow: 0 0 15px rgba(0,0,0,0.2); border-radius: 5px; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulir UPDM</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Times New Roman',Times,serif}
+body{background:#f0f0f0;padding:20px;color:#000;font-size:14px}
+.container{max-width:850px;margin:0 auto;background:#fff;padding:40px;box-shadow:0 0 15px rgba(0,0,0,.2);border-radius:5px}
 
-        /* Banner Mode Akses */
-        .role-banner { display: none; background: #fff3cd; color: #856404; padding: 12px; text-align: center; font-weight: bold; margin-bottom: 20px; border-radius: 5px; border: 1px solid #ffeeba; font-size: 15px; }
-        .role-banner a { color: #0056b3; text-decoration: underline; cursor: pointer; }
+.role-banner{display:none;background:#fff3cd;color:#856404;padding:12px;text-align:center;font-weight:bold;margin-bottom:20px;border-radius:5px;border:1px solid #ffeeba;font-size:15px}
+.role-banner a{color:#0056b3;text-decoration:underline;cursor:pointer}
 
-        /* Tab Navigation */
-        .tabs { display: flex; margin-bottom: 20px; border-bottom: 2px solid #333; }
-        .tab { padding: 10px 20px; cursor: pointer; background: #e0e0e0; margin-right: 5px; border-radius: 5px 5px 0 0; font-weight: bold; font-size: 15px; }
-        .tab.active { background: #333; color: #fff; }
-        .form-section { display: none; }
-        .form-section.active { display: block; }
+.tabs{display:flex;margin-bottom:20px;border-bottom:2px solid #333}
+.tab{padding:10px 20px;cursor:pointer;background:#e0e0e0;margin-right:5px;border-radius:5px 5px 0 0;font-weight:bold;font-size:15px}
+.tab.active{background:#333;color:#fff}
+.form-section{display:none}
+.form-section.active{display:block}
 
-        /* Kop Surat */
-        .kop-surat { width: 100%; margin-bottom: 20px; padding-bottom: 0; }
-        .kop-surat img { width: 100%; display: block; }
+.kop-surat{width:100%;margin-bottom:20px}
+.kop-surat img{width:100%;display:block}
+.form-title{text-align:center;font-size:16px;font-weight:bold;margin-bottom:30px;text-transform:uppercase}
 
-        /* Judul Form */
-        .form-title { text-align: center; font-size: 16px; font-weight: bold; margin-bottom: 30px; text-transform: uppercase; }
+.row{display:flex;margin-bottom:10px;align-items:flex-end}
+.label{width:220px;font-weight:bold;font-size:14px}
+.colon{width:20px;text-align:center}
+.input-wrapper{flex:1;position:relative}
 
-        /* Baris Form */
-        .row { display: flex; margin-bottom: 10px; align-items: flex-end; }
-        .label { width: 220px; font-weight: bold; font-size: 14px; }
-        .colon { width: 20px; text-align: center; }
-        .input-wrapper { flex: 1; position: relative; }
+input[type="text"],input[type="number"]{width:100%;border:none;border-bottom:1px dotted #000;outline:none;background:transparent;font-family:inherit;font-size:14px;padding:2px 5px}
+input[type="text"]::placeholder{color:#999;font-style:italic}
+input:focus{background:#f9f9f9}
+textarea{width:100%;border:1px dotted #000;outline:none;background:transparent;font-family:inherit;font-size:14px;padding:5px;resize:vertical;min-height:60px}
 
-        /* Input Styles */
-        input[type="text"], input[type="number"] {
-            width: 100%; border: none; border-bottom: 1px dotted #000; outline: none;
-            background: transparent; font-family: inherit; font-size: 14px; padding: 2px 5px;
-        }
-        input[type="text"]::placeholder { color: #999; font-style: italic; }
-        input:focus { background: #f9f9f9; }
-        textarea {
-            width: 100%; border: 1px dotted #000; outline: none; background: transparent;
-            font-family: inherit; font-size: 14px; padding: 5px; resize: vertical; min-height: 60px;
-        }
+input:disabled,textarea:disabled,input[type="checkbox"]:disabled,input[type="radio"]:disabled{background-color:#f4f4f4!important;color:#666;cursor:not-allowed;opacity:.8}
 
-        /* State Read-Only (Terkunci) */
-        input:disabled, textarea:disabled, input[type="checkbox"]:disabled {
-            background-color: #f4f4f4 !important;
-            color: #666;
-            cursor: not-allowed;
-            opacity: 0.8;
-        }
+input.date-input{width:115px!important;max-width:115px;display:inline-block;text-align:center;letter-spacing:.5px}
 
-        /* Input Tanggal dd/mm/yyyy */
-        input.date-input {
-            width: 115px !important;
-            max-width: 115px;
-            display: inline-block;
-            text-align: center;
-            letter-spacing: 0.5px;
-        }
+.checkbox-group{display:flex;flex-wrap:wrap;gap:15px;margin-bottom:15px}
+.checkbox-item{display:flex;align-items:center;cursor:pointer;font-size:14px;margin-bottom:5px}
+.checkbox-item input{margin-right:8px;width:16px;height:16px;accent-color:#000}
 
-        /* Checkbox Group */
-        .checkbox-group { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px; }
-        .checkbox-item { display: flex; align-items: center; cursor: pointer; font-size: 14px; margin-bottom: 5px; }
-        .checkbox-item input { margin-right: 8px; width: 16px; height: 16px; accent-color: #000; }
+.checkbox-grid{display:grid;grid-template-columns:auto auto;gap:5px 25px;justify-content:start;align-items:center;margin-bottom:15px}
+.checkbox-grid .checkbox-item{margin-bottom:0;white-space:nowrap}
 
-        /* Grid checkbox JENIS PERMOHONAN */
-        .checkbox-grid {
-            display: grid;
-            grid-template-columns: auto auto;
-            gap: 5px 25px;
-            justify-content: start;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-        .checkbox-grid .checkbox-item { margin-bottom: 0; white-space: nowrap; }
+.two-col{display:flex;gap:30px;margin-bottom:15px}
+.section-title{font-weight:bold;margin-bottom:10px;margin-top:20px;font-size:14px;text-transform:uppercase}
 
-        /* Layout Khusus */
-        .two-col { display: flex; gap: 30px; margin-bottom: 15px; }
-        .section-title { font-weight: bold; margin-bottom: 10px; margin-top: 20px; font-size: 14px; text-transform: uppercase; }
+.signature-area{margin-top:20px}
+.sig-box{width:100%;max-width:400px;text-align:left;margin-left:0}
+.canvas-container{position:relative;touch-action:none;margin-top:5px;width:100%}
+canvas.sig-canvas{width:100%;height:auto;max-height:120px;border:1px dashed #666;background:#fafafa;cursor:crosshair;display:block}
+.btn-clear{position:absolute;top:5px;right:5px;font-size:11px;padding:3px 8px;background:#ff4d4d;color:#fff;border:none;cursor:pointer;border-radius:3px;z-index:10}
 
-        /* Tanda Tangan */
-        .signature-area { margin-top: 20px; text-align: left; }
-        .sig-box { width: 100%; max-width: 400px; text-align: left; margin-right: auto; margin-left: 0; }
-        .canvas-container { position: relative; touch-action: none; margin-top: 5px; margin-left: 0; width: 100%; }
-        canvas { width: 100%; height: auto; max-height: 120px; border: 1px dashed #666; background: #fafafa; cursor: crosshair; display: block; margin-left: 0; }
-        .btn-clear { position: absolute; top: 5px; right: 5px; font-size: 11px; padding: 3px 8px; background: #ff4d4d; color: #fff; border: none; cursor: pointer; border-radius: 3px; z-index: 10; }
+input.sig-name{width:100%!important;border:none;border-bottom:1px solid #000!important;margin-top:6px;margin-bottom:5px;font-weight:bold;font-size:14px}
 
-        input.sig-name { width: 100% !important; border: none; border-bottom: 1px solid #000 !important; margin-top: 6px; margin-bottom: 5px; font-weight: bold; font-size: 14px; }
+.file-upload-wrapper{margin-top:5px;font-size:11px;display:flex;align-items:center;gap:5px;color:#555}
+.file-upload-wrapper input[type="file"]{font-size:11px;max-width:180px}
 
-        .file-upload-wrapper { margin-top: 5px; font-size: 11px; display: flex; align-items: center; gap: 5px; color: #555; }
-        .file-upload-wrapper input[type="file"] { font-size: 11px; max-width: 180px; }
+.sig-footer{display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:6px;margin-top:5px;font-size:11px;text-align:left;white-space:nowrap}
+.sig-footer>span{white-space:nowrap;flex-shrink:0}
+.sig-footer .date-inline{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex-shrink:0}
+.sig-footer input.date-input{width:95px!important;max-width:95px;font-size:11px;flex-shrink:0}
 
-        /* Footer Tanda Tangan */
-        .sig-footer { display: flex; flex-wrap: nowrap; justify-content: flex-start; align-items: center; gap: 6px; margin-top: 5px; font-size: 11px; text-align: left; white-space: nowrap; }
-        .sig-footer > span { white-space: nowrap; flex-shrink: 0; }
-        .sig-footer .date-inline { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; flex-shrink: 0; }
-        .sig-footer input.date-input { width: 95px !important; max-width: 95px; font-size: 11px; flex-shrink: 0; }
+.inline-field{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}
+.inline-field .num-inline{width:60px!important;max-width:60px!important;flex:0 0 60px;display:inline-block!important;text-align:center}
+.inline-field span{white-space:nowrap}
 
-        /* Baris angka + satuan */
-        .inline-field { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
-        .inline-field .num-inline { width: 60px !important; max-width: 60px !important; flex: 0 0 60px; display: inline-block !important; text-align: center; }
-        .inline-field span { white-space: nowrap; }
+.mengetahui-block{text-align:left;margin-top:15px}
+.mengetahui-block .row{justify-content:flex-start;width:auto}
+.mengetahui-block .row .input-wrapper{flex:0 0 auto;width:120px}
+.mengetahui-block .row input.date-input{width:100%!important}
+.mengetahui-block .sig-box{margin-right:auto}
 
-        /* Blok Mengetahui */
-        .mengetahui-block { text-align: left; margin-top: 15px; }
-        .mengetahui-block .row { justify-content: flex-start; width: auto; }
-        .mengetahui-block .row .input-wrapper { flex: 0 0 auto; width: 120px; }
-        .mengetahui-block .row input.date-input { width: 100% !important; }
-        .mengetahui-block .sig-box { margin-right: auto; }
+/* ===== PARAF INLINE ===== */
+.sig-row{display:flex;align-items:center;gap:8px}
+.sig-row .sig-name-input{flex:1;min-width:0}
+.paraf-box{position:relative;width:90px;height:38px;border:1px dashed #666;background:#fafafa;flex-shrink:0;border-radius:3px}
+.paraf-box canvas{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none;border:none;border-radius:3px}
+.btn-clear-mini{position:absolute;top:0;right:0;width:15px;height:15px;font-size:10px;padding:0;background:#ff4d4d;color:#fff;border:none;cursor:pointer;border-radius:0 3px 0 3px;line-height:15px;z-index:5}
+.paraf-upload{font-size:16px;cursor:pointer;padding:2px;flex-shrink:0;user-select:none}
+.paraf-upload input{display:none}
 
-        /* Tombol Aksi */
-        .action-buttons { display: flex; gap: 10px; margin-top: 30px; flex-wrap: wrap; }
-        .btn { flex: 1; padding: 12px; font-size: 15px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; text-align: center; transition: 0.3s; min-width: 150px; }
-        .btn-submit { background: #28a745; color: #fff; }
-        .btn-submit:hover { background: #218838; }
-        .btn-submit:disabled, .btn-print:disabled { background: #6c757d; cursor: not-allowed; opacity: 0.6; }
-        .btn-print { background: #007bff; color: #fff; }
-        .btn-print:hover { background: #0056b3; }
-        .btn-wa { background: #25D366; color: #fff; }
-        .btn-wa:hover { background: #128C7E; }
+.action-buttons{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap}
+.btn{flex:1;padding:12px;font-size:15px;font-weight:bold;border:none;border-radius:5px;cursor:pointer;text-align:center;transition:.3s;min-width:150px}
+.btn-submit{background:#28a745;color:#fff}
+.btn-submit:hover{background:#218838}
+.btn-submit:disabled,.btn-print:disabled{background:#6c757d;cursor:not-allowed;opacity:.6}
+.btn-print{background:#007bff;color:#fff}
+.btn-print:hover{background:#0056b3}
+.btn-wa{background:#25D366;color:#fff}
+.btn-wa:hover{background:#128C7E}
 
-        /* Responsif Mobile */
-        @media (max-width: 768px) {
-            .container { padding: 15px; }
-            .row { flex-direction: column; align-items: stretch; margin-bottom: 12px; }
-            .label { width: 100%; margin-bottom: 5px; }
-            .colon { display: none; }
-            .input-wrapper { width: 100%; }
-            .two-col { flex-direction: column; gap: 15px; }
-            .checkbox-group { flex-direction: column; gap: 5px; }
-            .checkbox-grid { grid-template-columns: 1fr; gap: 6px; }
-            .checkbox-grid .checkbox-item { white-space: normal; }
-            .sig-box { max-width: 100%; }
-            .sig-footer { font-size: 10px; gap: 4px; }
-            .sig-footer input.date-input { width: 88px !important; max-width: 88px; font-size: 10px; }
-            input.date-input { width: 130px !important; max-width: 130px; }
-            .inline-field .num-inline { width: 50px !important; max-width: 50px !important; flex: 0 0 50px; }
-            input[type="text"], input[type="number"] { font-size: 16px; }
-            input.sig-name { font-size: 16px; }
-            .mengetahui-block .row { flex-direction: row; align-items: center; width: auto; }
-            .mengetahui-block .row .input-wrapper { width: 130px; }
-        }
+/* Responsif Mobile */
+@media (max-width:768px){
+  .container{padding:15px}
+  .row{flex-direction:column;align-items:stretch;margin-bottom:12px}
+  .label{width:100%;margin-bottom:5px}
+  .colon{display:none}
+  .input-wrapper{width:100%}
+  .two-col{flex-direction:column;gap:15px}
+  .checkbox-group{flex-direction:column;gap:5px}
+  .checkbox-grid{grid-template-columns:1fr;gap:6px}
+  .checkbox-grid .checkbox-item{white-space:normal}
+  .sig-box{max-width:100%}
+  .sig-footer{font-size:10px;gap:4px}
+  .sig-footer input.date-input{width:88px!important;max-width:88px;font-size:10px}
+  input.date-input{width:130px!important;max-width:130px}
+  .inline-field .num-inline{width:50px!important;max-width:50px!important;flex:0 0 50px}
+  input[type="text"],input[type="number"]{font-size:16px}
+  input.sig-name{font-size:16px}
+  .mengetahui-block .row{flex-direction:row;align-items:center;width:auto}
+  .mengetahui-block .row .input-wrapper{width:130px}
+  .sig-row{flex-wrap:wrap}
+  .paraf-box{width:80px;height:34px}
+}
 
-        /* ========================================================
-           CSS KHUSUS CETAK / SIMPAN PDF (A4 PRESISI 1 HALAMAN)
-           ======================================================== */
-        @media print {
-            @page { size: A4 portrait; margin: 10mm 15mm; }
-
-            body {
-                background: #fff !important; padding: 0 !important; margin: 0 !important;
-                font-size: 11px !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-            }
-            .container { box-shadow: none !important; margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; border-radius: 0; }
-
-            /* Sembunyikan elemen UI saat print */
-            .tabs, .action-buttons, .btn-clear, .file-upload-wrapper, .role-banner { display: none !important; }
-            .form-section { display: none !important; }
-            .form-section.active { display: block !important; }
-
-            .kop-surat { margin-bottom: 10px !important; }
-            .kop-surat img { width: 100% !important; height: auto !important; }
-
-            .form-title { font-size: 14px !important; margin-bottom: 15px !important; margin-top: 5px !important; }
-            .section-title { font-size: 12px !important; margin-top: 8px !important; margin-bottom: 3px !important; }
-
-            .row {
-                display: flex !important; flex-direction: row !important;
-                align-items: flex-end !important; justify-content: flex-start !important;
-                margin-bottom: 3px !important;
-            }
-            .label { width: 200px !important; font-size: 11px !important; }
-            .colon { width: 15px !important; font-size: 11px !important; }
-
-            input[type="text"], input[type="number"] {
-                border: none !important; border-bottom: 1px dotted #000 !important;
-                font-size: 11px !important; padding: 0 2px !important;
-                background: transparent !important; width: 100% !important; height: 18px !important;
-            }
-
-            input.date-input {
-                border: none !important; border-bottom: 1px dotted #000 !important;
-                font-size: 11px !important; background: transparent !important;
-                padding: 0 !important; width: 95px !important; max-width: 95px !important;
-            }
-
-            textarea { border: 1px dotted #000 !important; font-size: 11px !important; min-height: 30px !important; padding: 2px !important; }
-
-            /* Hilangkan efek disabled saat print */
-            input:disabled, textarea:disabled {
-                background: transparent !important;
-                color: #000 !important;
-                opacity: 1 !important;
-            }
-
-            .checkbox-group { margin-bottom: 3px !important; gap: 5px !important; }
-            .checkbox-item { font-size: 11px !important; margin-bottom: 2px !important; }
-            input[type="checkbox"] { width: 12px !important; height: 12px !important; margin-right: 5px !important; }
-
-            .checkbox-grid {
-                display: grid !important;
-                grid-template-columns: auto auto !important;
-                gap: 2px 20px !important;
-                justify-content: start !important;
-                margin-bottom: 3px !important;
-            }
-            .checkbox-grid .checkbox-item { font-size: 11px !important; margin-bottom: 0 !important; }
-
-            .two-col { display: flex !important; flex-direction: row !important; gap: 20px !important; margin-bottom: 3px !important; }
-
-            /* Tanda Tangan Print */
-            .signature-area { margin-top: 8px !important; text-align: left !important; }
-            .sig-box { max-width: 320px !important; width: 100% !important; margin-left: 0 !important; margin-right: auto !important; text-align: left !important; }
-            .canvas-container { border: 1px dashed #666 !important; margin-top: 2px !important; margin-bottom: 2px !important; margin-left: 0 !important; width: 240px !important; max-width: 100% !important; }
-            canvas { width: 240px !important; height: 80px !important; max-height: 80px !important; border: none !important; margin-left: 0 !important; display: block !important; }
-            .locked-canvas canvas { border: 1px dashed #666 !important; }
-
-            input.sig-name { height: 16px !important; font-size: 11px !important; margin-top: 2px !important; margin-bottom: 2px !important; border-bottom: 1px dotted #000 !important; }
-
-            /* Footer TTD Print */
-            .sig-footer { display: flex !important; flex-wrap: nowrap !important; justify-content: flex-start !important; align-items: center !important; gap: 4px !important; font-size: 9px !important; margin-top: 2px !important; text-align: left !important; white-space: nowrap !important; }
-            .sig-footer > span { white-space: nowrap !important; flex-shrink: 0 !important; }
-            .sig-footer .date-inline { display: inline-flex !important; align-items: center !important; gap: 2px !important; white-space: nowrap !important; flex-shrink: 0 !important; }
-            .sig-footer input, .sig-footer input.date-input { width: 78px !important; max-width: 78px !important; height: 15px !important; font-size: 9px !important; border: none !important; flex-shrink: 0 !important; }
-
-            .inline-field { display: flex !important; align-items: center !important; gap: 3px !important; flex-wrap: nowrap !important; }
-            .inline-field .num-inline { width: 40px !important; max-width: 40px !important; flex: 0 0 40px !important; }
-            .inline-field span { white-space: nowrap !important; }
-
-            /* Blok Mengetahui Print */
-            .mengetahui-block { text-align: left !important; }
-            .mengetahui-block .row { justify-content: flex-start !important; width: auto !important; }
-            .mengetahui-block .row .input-wrapper { flex: 0 0 auto !important; width: 90px !important; }
-            .mengetahui-block .row input.date-input { width: 100% !important; max-width: 100% !important; border-bottom: 1px dotted #000 !important; }
-            .mengetahui-block .sig-box { margin-right: auto !important; }
-            .mengetahui-block .sig-footer { justify-content: flex-start !important; text-align: left !important; }
-
-            p { margin: 0; padding: 0; }
-            div { page-break-inside: avoid; }
-        }
-    </style>
+/* Print */
+@media print{
+  @page{size:A4 portrait;margin:10mm 15mm}
+  body{background:#fff!important;padding:0!important;margin:0!important;font-size:11px!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  .container{box-shadow:none!important;margin:0!important;padding:0!important;width:100%!important;max-width:100%!important;border-radius:0}
+  .tabs,.action-buttons,.btn-clear,.btn-clear-mini,.file-upload-wrapper,.paraf-upload,.role-banner{display:none!important}
+  .form-section{display:none!important}
+  .form-section.active{display:block!important}
+  .kop-surat{margin-bottom:10px!important}
+  .kop-surat img{width:100%!important;height:auto!important}
+  .form-title{font-size:14px!important;margin-bottom:15px!important;margin-top:5px!important}
+  .section-title{font-size:12px!important;margin-top:8px!important;margin-bottom:3px!important}
+  .row{display:flex!important;flex-direction:row!important;align-items:flex-end!important;justify-content:flex-start!important;margin-bottom:3px!important}
+  .label{width:200px!important;font-size:11px!important}
+  .colon{width:15px!important;font-size:11px!important}
+  input[type="text"],input[type="number"]{border:none!important;border-bottom:1px dotted #000!important;font-size:11px!important;padding:0 2px!important;background:transparent!important;width:100%!important;height:18px!important}
+  input.date-input{border:none!important;border-bottom:1px dotted #000!important;font-size:11px!important;background:transparent!important;padding:0!important;width:95px!important;max-width:95px!important}
+  textarea{border:1px dotted #000!important;font-size:11px!important;min-height:30px!important;padding:2px!important}
+  input:disabled,textarea:disabled{background:transparent!important;color:#000!important;opacity:1!important}
+  .checkbox-group{margin-bottom:3px!important;gap:5px!important}
+  .checkbox-item{font-size:11px!important;margin-bottom:2px!important}
+  input[type="checkbox"],input[type="radio"]{width:12px!important;height:12px!important;margin-right:5px!important}
+  .checkbox-grid{display:grid!important;grid-template-columns:auto auto!important;gap:2px 20px!important;justify-content:start!important;margin-bottom:3px!important}
+  .checkbox-grid .checkbox-item{font-size:11px!important;margin-bottom:0!important}
+  .two-col{display:flex!important;flex-direction:row!important;gap:20px!important;margin-bottom:3px!important}
+  .signature-area{margin-top:8px!important}
+  .sig-box{max-width:320px!important;width:100%!important;margin-left:0!important;text-align:left!important}
+  .canvas-container{border:1px dashed #666!important;margin:2px 0!important;width:240px!important;max-width:100%!important}
+  canvas.sig-canvas{width:240px!important;height:80px!important;max-height:80px!important;border:none!important;display:block!important}
+  input.sig-name{height:16px!important;font-size:11px!important;margin:2px 0!important;border-bottom:1px dotted #000!important}
+  .sig-footer{display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:center!important;gap:4px!important;font-size:9px!important;margin-top:2px!important;white-space:nowrap!important}
+  .sig-footer input,.sig-footer input.date-input{width:78px!important;max-width:78px!important;height:15px!important;font-size:9px!important;border:none!important;flex-shrink:0!important}
+  .inline-field{display:flex!important;align-items:center!important;gap:3px!important;flex-wrap:nowrap!important}
+  .inline-field .num-inline{width:40px!important;max-width:40px!important;flex:0 0 40px!important}
+  .mengetahui-block{text-align:left!important}
+  .mengetahui-block .row{justify-content:flex-start!important;width:auto!important}
+  .mengetahui-block .row .input-wrapper{flex:0 0 auto!important;width:90px!important}
+  /* Paraf print */
+  .sig-row{display:flex!important;align-items:center!important;gap:6px!important}
+  .paraf-box{width:75px!important;height:32px!important;border:1px dashed #666!important}
+  .btn-clear-mini{display:none!important}
+  p{margin:0;padding:0}
+  div{page-break-inside:avoid}
+}
+</style>
 </head>
 <body>
-
 <div class="container">
-    <!-- Banner Tanda Mode Akses (Atasan / SDM / Pegawai) -->
-    <div id="role-banner" class="role-banner"></div>
+  <div id="role-banner" class="role-banner"></div>
 
-    <div class="tabs" id="main-tabs">
-        <div class="tab active" onclick="switchTab('cuti', this)">Formulir Cuti/Izin</div>
-        <div class="tab" onclick="switchTab('tugas', this)">Surat Tugas Internal</div>
-    </div>
+  <div class="tabs" id="main-tabs">
+    <div class="tab active" onclick="switchTab('cuti',this)">Formulir Cuti/Izin</div>
+    <div class="tab" onclick="switchTab('tugas',this)">Surat Tugas Internal</div>
+  </div>
 
-    <!-- FORM 1: CUTI / IZIN PEGAWAI -->
-    <div id="form-cuti" class="form-section active">
-        <div class="kop-surat">
-            <img src="https://i.imgur.com/IZqN8pb.png" alt="Kop Surat">
+  <!-- ============ FORM 1: CUTI ============ -->
+  <div id="form-cuti" class="form-section active">
+    <div class="kop-surat"><img src="https://i.imgur.com/IZqN8pb.png" alt="Kop Surat"></div>
+    <div class="form-title">FORMULIR PERMOHONAN CUTI / IZIN PEGAWAI</div>
+
+    <form id="cutiForm">
+      <div class="section-title">DATA PEGAWAI</div>
+      <div class="row"><div class="label">1. Nama Lengkap</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_nama" required></div></div>
+      <div class="row"><div class="label">2. Jabatan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_jabatan" required></div></div>
+      <div class="row"><div class="label">3. Unit / Bagian</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_unit" required></div></div>
+      <div class="row"><div class="label">4. No. HP / WA</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_hp" required></div></div>
+      <div class="row"><div class="label">5. Alamat</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_alamat" required></div></div>
+
+      <div class="section-title">JENIS PERMOHONAN</div>
+      <div class="checkbox-grid">
+        <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Tahunan"> Cuti Tahunan</label>
+        <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Besar"> Cuti Besar</label>
+        <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Sakit"> Cuti Sakit</label>
+        <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti di Luar Tanggungan"> Cuti di Luar Tanggungan</label>
+        <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Melahirkan"> Cuti Melahirkan</label>
+        <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Izin Tidak Masuk Kerja"> Izin Tidak Masuk Kerja</label>
+        <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Alasan Penting"> Cuti Alasan Penting</label>
+        <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Izin Datang Terlambat / Pulang Lebih Cepat"> Izin Datang Terlambat / Pulang Lebih Cepat</label>
+      </div>
+
+      <div class="two-col">
+        <div class="col" style="flex:.4;">
+          <div class="section-title">LAMA CUTI / IZIN</div>
+          <div class="row"><div class="label" style="width:70px;">Mulai</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_mulai" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" required></div></div>
+          <div class="row"><div class="label" style="width:70px;">Selesai</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_selesai" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" required></div></div>
+          <div class="row"><div class="label" style="width:70px;">Total</div><div class="colon">:</div>
+            <div class="input-wrapper"><div class="inline-field"><input type="number" name="c_total" class="num-inline"><span>Hari</span></div></div></div>
+        </div>
+        <div class="col" style="flex:.6;">
+          <div class="section-title">ALASAN CUTI / IZIN</div>
+          <textarea name="c_alasan" rows="3"></textarea>
+        </div>
+      </div>
+
+      <div class="section-title">KETERANGAN PENGGANTI / PENANGGUNG JAWAB SEMENTARA</div>
+      <div class="row"><div class="label">Nama</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_pengganti_nama"></div></div>
+      <div class="row"><div class="label">Jabatan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_pengganti_jabatan"></div></div>
+
+      <div class="two-col" style="margin-top:20px;">
+        <div class="col">
+          <div class="section-title">PERSETUJUAN ATASAN LANGSUNG</div>
+          <div class="checkbox-group" style="gap:15px;">
+            <label class="checkbox-item"><input type="radio" name="c_atasan_setuju" value="Disetujui"> Disetujui</label>
+            <label class="checkbox-item"><input type="radio" name="c_atasan_setuju" value="Tidak Disetujui"> Tidak Disetujui</label>
+          </div>
+          <div class="row"><div class="label" style="width:180px;font-weight:normal;">Alasan penolakan (jika ada):</div></div>
+          <div class="input-wrapper" style="margin-top:5px;"><input type="text" name="c_atasan_alasan"></div>
+
+          <!-- NAMA ATASAN + PARAF -->
+          <div class="row" style="margin-top:15px;">
+            <div class="label" style="width:120px;">Nama dan Paraf:</div>
+            <div class="colon">:</div>
+            <div class="input-wrapper sig-row">
+              <input type="text" name="c_atasan_nama" class="sig-name-input">
+              <div class="paraf-box">
+                <canvas id="paraf-cuti-atasan" width="200" height="100"></canvas>
+                <button type="button" class="btn-clear-mini" onclick="clearCanvas('paraf-cuti-atasan')">×</button>
+              </div>
+              <label class="paraf-upload" title="Upload Paraf">
+                <input type="file" accept="image/png,image/jpeg" onchange="uploadSig(event,'paraf-cuti-atasan')">
+                <span>📎</span>
+              </label>
+            </div>
+          </div>
         </div>
 
-        <div class="form-title">FORMULIR PERMOHONAN CUTI / IZIN PEGAWAI</div>
-
-        <form id="cutiForm">
-            <div class="section-title">DATA PEGAWAI</div>
-            <div class="row"><div class="label">1. Nama Lengkap</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_nama" required></div></div>
-            <div class="row"><div class="label">2. Jabatan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_jabatan" required></div></div>
-            <div class="row"><div class="label">3. Unit / Bagian</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_unit" required></div></div>
-            <div class="row"><div class="label">4. No. HP / WA</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_hp" required></div></div>
-            <div class="row"><div class="label">5. Alamat</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_alamat" required></div></div>
-
-            <div class="section-title">JENIS PERMOHONAN</div>
-            <div class="checkbox-grid">
-                <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Tahunan"> Cuti Tahunan</label>
-                <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Besar"> Cuti Besar</label>
-
-                <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Sakit"> Cuti Sakit</label>
-                <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti di Luar Tanggungan"> Cuti di Luar Tanggungan</label>
-
-                <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Melahirkan"> Cuti Melahirkan</label>
-                <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Izin Tidak Masuk Kerja"> Izin Tidak Masuk Kerja</label>
-
-                <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Cuti Alasan Penting"> Cuti Alasan Penting</label>
-                <label class="checkbox-item"><input type="checkbox" name="c_jenis" value="Izin Datang Terlambat / Pulang Lebih Cepat"> Izin Datang Terlambat / Pulang Lebih Cepat</label>
+        <div class="col">
+          <div class="section-title">• DIKETAHUI BAGIAN SDM</div>
+          <div class="checkbox-group" style="gap:15px;">
+            <label class="checkbox-item"><input type="radio" name="c_sdm_setuju" value="Disetujui"> Disetujui</label>
+            <label class="checkbox-item"><input type="radio" name="c_sdm_setuju" value="Tidak Disetujui"> Tidak Disetujui</label>
+          </div>
+          <!-- TANGGAL SDM + PARAF -->
+          <div class="row">
+            <div class="label" style="width:120px;font-weight:normal;">Tanggal &amp; Paraf:</div>
+            <div class="colon">:</div>
+            <div class="input-wrapper sig-row">
+              <input type="text" name="c_sdm_tanggal" class="sig-name-input">
+              <div class="paraf-box">
+                <canvas id="paraf-cuti-sdm" width="200" height="100"></canvas>
+                <button type="button" class="btn-clear-mini" onclick="clearCanvas('paraf-cuti-sdm')">×</button>
+              </div>
+              <label class="paraf-upload" title="Upload Paraf">
+                <input type="file" accept="image/png,image/jpeg" onchange="uploadSig(event,'paraf-cuti-sdm')">
+                <span>📎</span>
+              </label>
             </div>
+          </div>
+          <p style="margin-top:10px;font-weight:bold;font-style:italic;font-size:13px;">Kepala Bagian SDM Universitas Prof. Dr. Moestopo (Beragama)</p>
+        </div>
+      </div>
 
-            <div class="two-col">
-                <div class="col" style="flex: 0.4;">
-                    <div class="section-title">LAMA CUTI / IZIN</div>
-                    <div class="row"><div class="label" style="width: 70px;">Mulai</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_mulai" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" required></div></div>
-                    <div class="row"><div class="label" style="width: 70px;">Selesai</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_selesai" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" required></div></div>
-                    <div class="row">
-                        <div class="label" style="width: 70px;">Total</div>
-                        <div class="colon">:</div>
-                        <div class="input-wrapper">
-                            <div class="inline-field">
-                                <input type="number" name="c_total" class="num-inline">
-                                <span>Hari</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col" style="flex: 0.6;">
-                    <div class="section-title">ALASAN CUTI / IZIN</div>
-                    <textarea name="c_alasan" rows="3"></textarea>
-                </div>
+      <div class="section-title">CATATAN BAGIAN KEPEGAWAIAN</div>
+      <div class="row">
+        <div class="label">Sisa Cuti Tahun Berjalan</div><div class="colon">:</div>
+        <div class="input-wrapper"><div class="inline-field"><input type="number" name="c_sisa_berjalan" class="num-inline"><span>hari</span></div></div>
+      </div>
+      <div class="row">
+        <div class="label">Sisa Cuti Tahun Sebelumnya</div><div class="colon">:</div>
+        <div class="input-wrapper"><div class="inline-field"><input type="number" name="c_sisa_lalu" class="num-inline"><span>hari</span></div></div>
+      </div>
+
+      <div class="signature-area">
+        <div class="section-title" style="margin-top:0;">Tanda Tangan Pemohon:</div>
+        <div class="sig-box">
+          <div class="canvas-container">
+            <canvas id="canvas-cuti-pemohon" class="sig-canvas" width="600" height="200"></canvas>
+            <button type="button" class="btn-clear" onclick="clearCanvas('canvas-cuti-pemohon')">Hapus</button>
+          </div>
+          <input type="text" name="c_ttd_nama" class="sig-name" placeholder="Ketik Nama Lengkap..." required>
+          <div class="file-upload-wrapper">
+            <label>Atau Upload TTD: </label>
+            <input type="file" accept="image/png,image/jpeg" onchange="uploadSig(event,'canvas-cuti-pemohon')">
+          </div>
+          <div class="sig-footer">
+            <span>(Nama Lengkap &amp; Tanggal)</span>
+            <span class="date-inline">Tanggal: <input type="text" name="c_ttd_tanggal" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" required></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button type="submit" class="btn btn-submit" disabled>Kirim Data ke Sheets</button>
+        <button type="button" class="btn btn-print" onclick="printForm('cuti')" disabled>Cetak (Print)</button>
+        <button type="button" class="btn btn-wa" id="btn-wa-cuti-atasan" onclick="startWA('cuti','atasan')">Kirim ke Atasan via WA</button>
+        <button type="button" class="btn btn-wa" id="btn-wa-cuti-sdm" style="display:none;">Simpan &amp; Kirim ke Kepegawaian</button>
+        <button type="button" class="btn btn-wa" id="btn-wa-cuti-final" style="display:none;">Simpan &amp; Kembalikan ke Pemohon</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ============ FORM 2: TUGAS ============ -->
+  <div id="form-tugas" class="form-section">
+    <div class="kop-surat"><img src="https://i.imgur.com/IZqN8pb.png" alt="Kop Surat"></div>
+    <div class="form-title">FORM SURAT TUGAS INTERNAL</div>
+
+    <form id="tugasForm">
+      <div class="section-title">I. DATA PEGAWAI YANG DITUGASKAN</div>
+      <div class="row"><div class="label">1. Nama Lengkap</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_nama" required></div></div>
+      <div class="row"><div class="label">2. Jabatan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_jabatan" required></div></div>
+      <div class="row"><div class="label">3. Unit / Bagian</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_unit" required></div></div>
+
+      <div class="section-title">II. RINCIAN PENUGASAN</div>
+      <div class="row"><div class="label">1. Tujuan Penugasan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_tujuan" required></div></div>
+      <div class="row"><div class="label">2. Lokasi / Tempat</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_lokasi" required></div></div>
+      <div class="row">
+        <div class="label">3. Waktu Pelaksanaan</div><div class="colon">:</div>
+        <div class="input-wrapper" style="display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:nowrap;">
+          <input type="text" name="t_mulai" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" required>
+          <span style="white-space:nowrap;">s.d</span>
+          <input type="text" name="t_selesai" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" required>
+        </div>
+      </div>
+      <div class="row"><div class="label">4. Keterangan Tambahan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_keterangan"></div></div>
+
+      <div class="section-title">III. PENANGGUNG JAWAB / PEMBERI TUGAS</div>
+      <div class="row"><div class="label">Nama</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_pemberi_nama" required></div></div>
+      <div class="row"><div class="label">Jabatan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_pemberi_jabatan" required></div></div>
+
+      <div class="section-title">IV. PERSETUJUAN</div>
+      <div class="two-col">
+        <div class="col">
+          <div class="row"><div class="label" style="width:100px;font-weight:normal;">Pemberi Tugas</div></div>
+          <div class="sig-box">
+            <div class="canvas-container">
+              <canvas id="canvas-tugas-pemberi" class="sig-canvas" width="600" height="200"></canvas>
+              <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-pemberi')">Hapus</button>
             </div>
-
-            <div class="section-title">KETERANGAN PENGGANTI / PENANGGUNG JAWAB SEMENTARA</div>
-            <div class="row"><div class="label">Nama</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_pengganti_nama"></div></div>
-            <div class="row"><div class="label">Jabatan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_pengganti_jabatan"></div></div>
-
-            <!-- Bagian Atasan -->
-            <div class="two-col" style="margin-top: 20px;">
-                <div class="col">
-                    <div class="section-title">PERSETUJUAN ATASAN LANGSUNG</div>
-                    <div class="checkbox-group" style="gap: 15px;">
-                        <label class="checkbox-item"><input type="checkbox" name="c_atasan_setuju" value="Disetujui"> Disetujui</label>
-                        <label class="checkbox-item"><input type="checkbox" name="c_atasan_setuju" value="Tidak Disetujui"> Tidak Disetujui</label>
-                    </div>
-                    <div class="row"><div class="label" style="width: 180px; font-weight: normal;">Alasan penolakan (jika ada):</div></div>
-                    <div class="input-wrapper" style="margin-top: 5px;"><input type="text" name="c_atasan_alasan"></div>
-                    <div class="row" style="margin-top: 15px;"><div class="label" style="width: 120px;">Nama dan Paraf:</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_atasan_nama"></div></div>
-                </div>
-                <div class="col">
-                    <div class="section-title">• DIKETAHUI BAGIAN SDM</div>
-                    <div class="checkbox-group" style="gap: 15px;">
-                        <label class="checkbox-item"><input type="checkbox" name="c_sdm_setuju" value="Disetujui"> Disetujui</label>
-                        <label class="checkbox-item"><input type="checkbox" name="c_sdm_setuju" value="Tidak Disetujui"> Tidak Disetujui</label>
-                    </div>
-                    <div class="row"><div class="label" style="width: 120px; font-weight: normal;">Tanggal & Paraf:</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="c_sdm_tanggal"></div></div>
-                    <p style="margin-top: 10px; font-weight: bold; font-style: italic; font-size: 13px;">Kepala Bagian SDM Universitas Prof. Dr. Moestopo (Beragama)</p>
-                </div>
+            <input type="text" name="t_nama_pemberi_tugas" class="sig-name" placeholder="Ketik Nama...">
+            <div class="file-upload-wrapper">
+              <label>Atau Upload TTD: </label>
+              <input type="file" accept="image/png,image/jpeg" onchange="uploadSig(event,'canvas-tugas-pemberi')">
             </div>
-
-            <div class="section-title">CATATAN BAGIAN KEPEGAWAIAN</div>
-            <div class="row">
-                <div class="label">Sisa Cuti Tahun Berjalan</div>
-                <div class="colon">:</div>
-                <div class="input-wrapper">
-                    <div class="inline-field">
-                        <input type="number" name="c_sisa_berjalan" class="num-inline">
-                        <span>hari</span>
-                    </div>
-                </div>
+            <div class="sig-footer">
+              <span>(Tanda tangan &amp; Nama Jelas)</span>
+              <span class="date-inline">Tgl: <input type="text" name="t_tanggal_pemberi" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10"></span>
             </div>
-            <div class="row">
-                <div class="label">Sisa Cuti Tahun Sebelumnya</div>
-                <div class="colon">:</div>
-                <div class="input-wrapper">
-                    <div class="inline-field">
-                        <input type="number" name="c_sisa_lalu" class="num-inline">
-                        <span>hari</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TTD Pemohon -->
-            <div class="signature-area">
-                <div class="section-title" style="margin-top: 0;">Tanda Tangan Pemohon:</div>
-                <div class="sig-box">
-                    <div class="canvas-container">
-                        <canvas id="canvas-cuti-pemohon" width="600" height="200"></canvas>
-                        <button type="button" class="btn-clear" onclick="clearCanvas('canvas-cuti-pemohon')">Hapus</button>
-                    </div>
-                    <input type="text" name="c_ttd_nama" class="sig-name" placeholder="Ketik Nama Lengkap..." required>
-                    <div class="file-upload-wrapper">
-                        <label>Atau Upload TTD: </label>
-                        <input type="file" accept="image/png, image/jpeg" onchange="uploadSig(event, 'canvas-cuti-pemohon')">
-                    </div>
-                    <div class="sig-footer">
-                        <span>(Nama Lengkap &amp; Tanggal)</span>
-                        <span class="date-inline">Tanggal: <input type="text" name="c_ttd_tanggal" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" required></span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="action-buttons">
-                <!-- Tombol Kirim Data & Cetak (Terkunci di awal) -->
-                <button type="submit" class="btn btn-submit" disabled>Kirim Data ke Sheets</button>
-                <button type="button" class="btn btn-print" onclick="printForm('cuti')" disabled>Cetak (Print)</button>
-                
-                <!-- Tombol WhatsApp Bertahap -->
-                <button type="button" class="btn btn-wa" id="btn-wa-cuti-atasan" onclick="startWA('cuti', 'atasan')">Kirim ke Atasan via WA</button>
-                <button type="button" class="btn btn-wa" id="btn-wa-cuti-sdm" style="display:none;">Simpan & Kirim ke Kepegawaian</button>
-                <button type="button" class="btn btn-wa" id="btn-wa-cuti-final" style="display:none;">Simpan & Kembalikan ke Pemohon</button>
-            </div>
-        </form>
-    </div>
-
-    <!-- FORM 2: SURAT TUGAS INTERNAL -->
-    <div id="form-tugas" class="form-section">
-        <div class="kop-surat">
-            <img src="https://i.imgur.com/IZqN8pb.png" alt="Kop Surat">
+          </div>
         </div>
 
-        <div class="form-title">FORM SURAT TUGAS INTERNAL</div>
-
-        <form id="tugasForm">
-            <div class="section-title">I. DATA PEGAWAI YANG DITUGASKAN</div>
-            <div class="row"><div class="label">1. Nama Lengkap</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_nama" required></div></div>
-            <div class="row"><div class="label">2. Jabatan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_jabatan" required></div></div>
-            <div class="row"><div class="label">3. Unit / Bagian</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_unit" required></div></div>
-
-            <div class="section-title">II. RINCIAN PENUGASAN</div>
-            <div class="row"><div class="label">1. Tujuan Penugasan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_tujuan" required></div></div>
-            <div class="row"><div class="label">2. Lokasi / Tempat</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_lokasi" required></div></div>
-            <div class="row">
-                <div class="label">3. Waktu Pelaksanaan</div>
-                <div class="colon">:</div>
-                <div class="input-wrapper" style="display: flex; align-items: center; justify-content: flex-start; gap: 8px; flex-wrap: nowrap;">
-                    <input type="text" name="t_mulai" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" required>
-                    <span style="white-space: nowrap;">s.d</span>
-                    <input type="text" name="t_selesai" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" required>
-                </div>
+        <div class="col">
+          <div class="row"><div class="label" style="width:150px;font-weight:normal;">Pegawai yang Ditugaskan</div></div>
+          <div class="sig-box">
+            <div class="canvas-container" id="container-tugas-pegawai">
+              <canvas id="canvas-tugas-pegawai" class="sig-canvas" width="600" height="200"></canvas>
+              <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-pegawai')">Hapus</button>
             </div>
-            <div class="row"><div class="label">4. Keterangan Tambahan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_keterangan"></div></div>
-
-            <div class="section-title">III. PENANGGUNG JAWAB / PEMBERI TUGAS</div>
-            <div class="row"><div class="label">Nama</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_pemberi_nama" required></div></div>
-            <div class="row"><div class="label">Jabatan</div><div class="colon">:</div><div class="input-wrapper"><input type="text" name="t_pemberi_jabatan" required></div></div>
-
-            <!-- IV. PERSETUJUAN -->
-            <div class="section-title">IV. PERSETUJUAN</div>
-            <div class="two-col">
-                <div class="col">
-                    <div class="row"><div class="label" style="width: 100px; font-weight: normal;">Pemberi Tugas</div></div>
-                    <div class="sig-box">
-                        <div class="canvas-container">
-                            <canvas id="canvas-tugas-pemberi" width="600" height="200"></canvas>
-                            <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-pemberi')">Hapus</button>
-                        </div>
-                        <input type="text" name="t_nama_pemberi_tugas" class="sig-name" placeholder="Ketik Nama...">
-                        <div class="sig-footer">
-                            <span>(Tanda tangan &amp; Nama Jelas)</span>
-                            <span class="date-inline">Tgl: <input type="text" name="t_tanggal_pemberi" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col">
-                    <div class="row"><div class="label" style="width: 150px; font-weight: normal;">Pegawai yang Ditugaskan</div></div>
-                    <div class="sig-box">
-                        <div class="canvas-container" id="container-tugas-pegawai">
-                            <canvas id="canvas-tugas-pegawai" width="600" height="200"></canvas>
-                            <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-pegawai')">Hapus</button>
-                        </div>
-                        <input type="text" name="t_nama_pegawai_ditugaskan" class="sig-name" placeholder="Ketik Nama...">
-                        <div class="sig-footer">
-                            <span>(Tanda tangan &amp; Nama Jelas)</span>
-                        </div>
-                    </div>
-                </div>
+            <input type="text" name="t_nama_pegawai_ditugaskan" class="sig-name" placeholder="Ketik Nama...">
+            <div class="file-upload-wrapper">
+              <label>Atau Upload TTD: </label>
+              <input type="file" accept="image/png,image/jpeg" onchange="uploadSig(event,'canvas-tugas-pegawai')">
             </div>
-
-            <!-- Bagian Mengetahui -->
-            <div class="mengetahui-block">
-                <div class="row" style="margin-bottom: 5px;">
-                    <div class="label" style="width: 70px; font-weight: normal;">Tanggal</div>
-                    <div class="colon">:</div>
-                    <div class="input-wrapper">
-                        <input type="text" name="t_tanggal_mengetahui" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10">
-                    </div>
-                </div>
-                <p style="margin-bottom: 5px;">Mengetahui,</p>
-                <div class="sig-box">
-                    <div class="canvas-container" id="container-tugas-mengetahui">
-                        <canvas id="canvas-tugas-mengetahui" width="600" height="200"></canvas>
-                        <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-mengetahui')">Hapus</button>
-                    </div>
-                    <input type="text" name="t_nama_mengetahui" class="sig-name" placeholder="Ketik Nama & Jabatan...">
-                    <div class="sig-footer">
-                        <span style="display:block; width:100%; text-align:left; white-space:nowrap;">(Jabatan Atasan Langsung / Kepala Bagian SDM)</span>
-                    </div>
-                </div>
+            <div class="sig-footer">
+              <span>(Tanda tangan &amp; Nama Jelas)</span>
             </div>
+          </div>
+        </div>
+      </div>
 
-            <div style="margin-top: 15px; font-size: 12px;">
-                <p>Tembusan:</p>
-                <p>1. Kabag SDM Ys.UPDM</p>
-            </div>
+      <div class="mengetahui-block">
+        <div class="row" style="margin-bottom:5px;">
+          <div class="label" style="width:70px;font-weight:normal;">Tanggal</div><div class="colon">:</div>
+          <div class="input-wrapper"><input type="text" name="t_tanggal_mengetahui" class="date-input" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10"></div>
+        </div>
+        <p style="margin-bottom:5px;">Mengetahui,</p>
+        <div class="sig-box">
+          <div class="canvas-container" id="container-tugas-mengetahui">
+            <canvas id="canvas-tugas-mengetahui" class="sig-canvas" width="600" height="200"></canvas>
+            <button type="button" class="btn-clear" onclick="clearCanvas('canvas-tugas-mengetahui')">Hapus</button>
+          </div>
+          <input type="text" name="t_nama_mengetahui" class="sig-name" placeholder="Ketik Nama &amp; Jabatan...">
+          <div class="file-upload-wrapper">
+            <label>Atau Upload TTD: </label>
+            <input type="file" accept="image/png,image/jpeg" onchange="uploadSig(event,'canvas-tugas-mengetahui')">
+          </div>
+          <div class="sig-footer">
+            <span style="display:block;width:100%;text-align:left;white-space:nowrap;">(Jabatan Atasan Langsung / Kepala Bagian SDM)</span>
+          </div>
+        </div>
+      </div>
 
-            <div class="action-buttons">
-                <!-- Tombol Kirim Data & Cetak (Terkunci di awal) -->
-                <button type="submit" class="btn btn-submit" disabled>Kirim Data ke Sheets</button>
-                <button type="button" class="btn btn-print" onclick="printForm('tugas')" disabled>Cetak (Print)</button>
-                
-                <!-- Tombol WhatsApp Bertahap -->
-                <button type="button" class="btn btn-wa" id="btn-wa-tugas-pegawai" onclick="startWA('tugas', 'pegawai')">Kirim ke Pegawai via WA</button>
-                <button type="button" class="btn btn-wa" id="btn-wa-tugas-mengetahui" style="display:none;">Simpan & Kirim ke Mengetahui</button>
-                <button type="button" class="btn btn-wa" id="btn-wa-tugas-final" style="display:none;">Simpan & Kembalikan ke Pemohon</button>
-            </div>
-        </form>
-    </div>
+      <div style="margin-top:15px;font-size:12px;">
+        <p>Tembusan:</p><p>1. Kabag SDM Ys.UPDM</p>
+      </div>
+
+      <div class="action-buttons">
+        <button type="submit" class="btn btn-submit" disabled>Kirim Data ke Sheets</button>
+        <button type="button" class="btn btn-print" onclick="printForm('tugas')" disabled>Cetak (Print)</button>
+        <button type="button" class="btn btn-wa" id="btn-wa-tugas-pegawai" onclick="startWA('tugas','pegawai')">Kirim ke Pegawai via WA</button>
+        <button type="button" class="btn btn-wa" id="btn-wa-tugas-mengetahui" style="display:none;">Simpan &amp; Kirim ke Mengetahui</button>
+        <button type="button" class="btn btn-wa" id="btn-wa-tugas-final" style="display:none;">Simpan &amp; Kembalikan ke Pemohon</button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <script>
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbyBLbVbeEYtl-RC-eFZ3dp96bbo1RWZG2uWO8cmHIRuU0jVBcmEzfvXE5fky3xB2J3cQA/exec";
+// ============================================================
+// KONFIGURASI
+// ============================================================
+const GAS_URL = "https://script.google.com/macros/s/AKfycbyBLbVbeEYtl-RC-eFZ3dp96bbo1RWZG2uWO8cmHIRuU0jVBcmEzfvXE5fky3xB2J3cQA/exec";
+const BASE_URL = "https://warso-id.github.io/25-form-izin-cuti-idt-plc-sti/";
 
-    // ==========================================
-    // UTILITAS: BASE64 ENCODE/DECODE (Link Sementara)
-    // ==========================================
-    function encodeData(obj) {
-        return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+// Status mode saat ini
+let CURRENT = { tipe:null, role:null, id:null, isFinal:false };
+
+// ============================================================
+// UTIL: ID RANDOM & JSON
+// ============================================================
+function newId(){ return Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2,6); }
+
+// ============================================================
+// UTIL: CANVAS
+// ============================================================
+function getCanvasData(id){
+  const c = document.getElementById(id);
+  if (!c || isCanvasBlank(c)) return "";
+  return c.toDataURL('image/png');
+}
+function getCompressedCanvas(id){
+  const c = document.getElementById(id);
+  if (!c || isCanvasBlank(c)) return "";
+  const t = document.createElement('canvas');
+  t.width = 300; t.height = 100;
+  const ctx = t.getContext('2d');
+  ctx.fillStyle = "#fff"; ctx.fillRect(0,0,300,100);
+  ctx.drawImage(c, 0, 0, 300, 100);
+  return t.toDataURL('image/jpeg', 0.5);
+}
+function isCanvasBlank(c){
+  const b = document.createElement('canvas');
+  b.width = c.width; b.height = c.height;
+  return c.toDataURL() === b.toDataURL();
+}
+function loadCanvasFromBase64(id, base64){
+  const c = document.getElementById(id);
+  if (!c || !base64 || base64 === "-" || base64 === "") return;
+  const ctx = c.getContext('2d');
+  const img = new Image();
+  img.onload = function(){
+    ctx.clearRect(0,0,c.width,c.height);
+    // Preserve aspect ratio
+    const hR = c.width / img.width, vR = c.height / img.height;
+    const r = Math.min(hR, vR);
+    const x = (c.width - img.width*r)/2, y = (c.height - img.height*r)/2;
+    ctx.drawImage(img, x, y, img.width*r, img.height*r);
+  };
+  img.src = base64;
+}
+function clearCanvas(id){
+  const c = document.getElementById(id);
+  if (!c) return;
+  c.getContext('2d').clearRect(0,0,c.width,c.height);
+}
+function uploadSig(ev, canvasId){
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const img = new Image();
+    img.onload = function(){
+      const c = document.getElementById(canvasId);
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0,0,c.width,c.height);
+      const hR = c.width / img.width, vR = c.height / img.height;
+      const r = Math.min(hR, vR);
+      const x = (c.width - img.width*r)/2, y = (c.height - img.height*r)/2;
+      ctx.drawImage(img, x, y, img.width*r, img.height*r);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+  ev.target.value = "";
+}
+
+// ============================================================
+// CANVAS DRAW (SIGNATURE + PARAF)
+// ============================================================
+const canvasConfigs = [
+  { id: 'canvas-cuti-pemohon' },
+  { id: 'canvas-tugas-pemberi' },
+  { id: 'canvas-tugas-pegawai' },
+  { id: 'canvas-tugas-mengetahui' },
+  { id: 'paraf-cuti-atasan' },
+  { id: 'paraf-cuti-sdm' }
+];
+
+function initCanvas(id){
+  const c = document.getElementById(id);
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  ctx.lineWidth = id.indexOf('paraf-') === 0 ? 2 : 3;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#000';
+  let drawing = false;
+
+  function pos(e){
+    const rect = c.getBoundingClientRect();
+    const sx = c.width / rect.width, sy = c.height / rect.height;
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: (cx-rect.left)*sx, y: (cy-rect.top)*sy };
+  }
+  c.addEventListener('mousedown', e => { drawing = true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); });
+  c.addEventListener('mousemove', e => { if(drawing){ const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); } });
+  c.addEventListener('mouseup', () => drawing = false);
+  c.addEventListener('mouseout', () => drawing = false);
+  c.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); }, {passive:false});
+  c.addEventListener('touchmove', e => { e.preventDefault(); if(drawing){ const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); } }, {passive:false});
+  c.addEventListener('touchend', e => { e.preventDefault(); drawing = false; });
+}
+
+// ============================================================
+// FORM DATA GET / APPLY
+// ============================================================
+function getFormData(tipe){
+  const form = document.getElementById(tipe === 'cuti' ? 'cutiForm' : 'tugasForm');
+  const data = {};
+  form.querySelectorAll('input, textarea').forEach(el => {
+    if (el.type === 'checkbox' || el.type === 'radio'){
+      if (el.checked) data[el.name] = el.value;
+    } else {
+      data[el.name] = el.value;
     }
-    function decodeData(str) {
-        try { return JSON.parse(decodeURIComponent(escape(atob(str)))); } catch(e) { return null; }
+  });
+  if (tipe === 'cuti'){
+    data.sig_pemohon = getCompressedCanvas('canvas-cuti-pemohon');
+    data.paraf_atasan = getCompressedCanvas('paraf-cuti-atasan');
+    data.paraf_sdm = getCompressedCanvas('paraf-cuti-sdm');
+  } else {
+    data.sig_pemberi = getCompressedCanvas('canvas-tugas-pemberi');
+    data.sig_pegawai = getCompressedCanvas('canvas-tugas-pegawai');
+    data.sig_mengetahui = getCompressedCanvas('canvas-tugas-mengetahui');
+  }
+  return data;
+}
+
+function applyData(tipe, data){
+  const form = document.getElementById(tipe === 'cuti' ? 'cutiForm' : 'tugasForm');
+  for (const key in data){
+    if (key.startsWith('sig_') || key.startsWith('paraf_')) continue;
+    if (key === 'c_jenis'){
+      const vals = (data[key]||"").split(', ');
+      form.querySelectorAll(`input[name="${key}"]`).forEach(cb => {
+        if (vals.includes(cb.value)) cb.checked = true;
+      });
+    } else if (key === 'c_atasan_setuju' || key === 'c_sdm_setuju'){
+      form.querySelectorAll(`input[name="${key}"]`).forEach(r => {
+        if (r.value === data[key]) r.checked = true;
+      });
+    } else {
+      const el = form.querySelector(`[name="${key}"]`);
+      if (el) el.value = data[key];
     }
+  }
+  if (tipe === 'cuti'){
+    if (data.sig_pemohon) loadCanvasFromBase64('canvas-cuti-pemohon', data.sig_pemohon);
+    if (data.paraf_atasan) loadCanvasFromBase64('paraf-cuti-atasan', data.paraf_atasan);
+    if (data.paraf_sdm)    loadCanvasFromBase64('paraf-cuti-sdm', data.paraf_sdm);
+  } else {
+    if (data.sig_pemberi)   loadCanvasFromBase64('canvas-tugas-pemberi', data.sig_pemberi);
+    if (data.sig_pegawai)   loadCanvasFromBase64('canvas-tugas-pegawai', data.sig_pegawai);
+    if (data.sig_mengetahui)loadCanvasFromBase64('canvas-tugas-mengetahui', data.sig_mengetahui);
+  }
+}
 
-    // ==========================================
-    // UTILITAS: CANVAS (Kompresi untuk URL)
-    // ==========================================
-    function getCompressedCanvas(id) {
-        const canvas = document.getElementById(id);
-        if (!canvas || isCanvasBlank(canvas)) return "";
-        
-        const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = 300;
-        tempCanvas.height = 100;
-        const ctx = tempCanvas.getContext('2d');
-        ctx.fillStyle = "#fff";
-        ctx.fillRect(0, 0, 300, 100);
-        ctx.drawImage(canvas, 0, 0, 300, 100);
-        return tempCanvas.toDataURL('image/jpeg', 0.5);
-    }
+// ============================================================
+// SERVER: STORE DATA (short ID) & FETCH (JSONP)
+// ============================================================
+function storeData(id, tipe, data, cb){
+  fetch(GAS_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: {'Content-Type':'text/plain'},
+    body: JSON.stringify({action:'store', id, tipe, data})
+  }).then(() => cb && cb()).catch(() => cb && cb());
+}
 
-    function loadCanvasFromBase64(id, base64) {
-        const canvas = document.getElementById(id);
-        if (!canvas || !base64 || base64 === "-" || base64 === "") return;
-        const ctx = canvas.getContext('2d');
-        const img = new Image();
-        img.onload = function() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        };
-        img.src = base64;
-    }
+function fetchData(id, callback, retries){
+  retries = retries === undefined ? 4 : retries;
+  const cbName = 'jsonp_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+  let done = false;
+  window[cbName] = function(res){
+    if (done) return; done = true;
+    delete window[cbName];
+    if (script.parentNode) script.parentNode.removeChild(script);
+    if (res && !res.error) callback(res);
+    else if (retries > 0) setTimeout(() => fetchData(id, callback, retries-1), 800);
+    else callback(null);
+  };
+  const script = document.createElement('script');
+  script.src = `${GAS_URL}?id=${encodeURIComponent(id)}&callback=${cbName}`;
+  document.head.appendChild(script);
+  setTimeout(() => {
+    if (done) return; done = true;
+    delete window[cbName];
+    if (script.parentNode) script.parentNode.removeChild(script);
+    if (retries > 0) setTimeout(() => fetchData(id, callback, retries-1), 800);
+    else callback(null);
+  }, 5000);
+}
 
-    function isCanvasBlank(canvas) {
-        const blank = document.createElement('canvas');
-        blank.width = canvas.width;
-        blank.height = canvas.height;
-        return canvas.toDataURL() === blank.toDataURL();
-    }
-
-    function getCanvasData(id) {
-        const canvas = document.getElementById(id);
-        if (!canvas || isCanvasBlank(canvas)) return "";
-        return canvas.toDataURL('image/png');
-    }
-
-    // ==========================================
-    // UTILITAS: FORM DATA
-    // ==========================================
-    function getFormData(tipe) {
-        const form = document.getElementById(tipe === 'cuti' ? 'cutiForm' : 'tugasForm');
-        const data = {};
-        
-        form.querySelectorAll('input, textarea').forEach(el => {
-            if (el.type === 'checkbox') {
-                if (el.checked) {
-                    data[el.name] = data[el.name] ? data[el.name] + ', ' + el.value : el.value;
-                }
-            } else {
-                data[el.name] = el.value;
-            }
-        });
-        
-        if (tipe === 'cuti') {
-            data['sig_cuti'] = getCompressedCanvas('canvas-cuti-pemohon');
-        } else {
-            data['sig_pemberi'] = getCompressedCanvas('canvas-tugas-pemberi');
-            data['sig_pegawai'] = getCompressedCanvas('canvas-tugas-pegawai');
-            data['sig_mengetahui'] = getCompressedCanvas('canvas-tugas-mengetahui');
-        }
-        
-        return data;
-    }
-
-    function applyData(tipe, data) {
-        const form = document.getElementById(tipe === 'cuti' ? 'cutiForm' : 'tugasForm');
-        
-        for (let key in data) {
-            if (key.startsWith('sig_')) continue;
-            
-            if (key === 'c_jenis' || key === 'c_atasan_setuju' || key === 'c_sdm_setuju') {
-                const values = data[key].split(', ');
-                form.querySelectorAll(`input[name="${key}"]`).forEach(cb => {
-                    if (values.includes(cb.value)) cb.checked = true;
-                });
-            } else {
-                const el = form.querySelector(`[name="${key}"]`);
-                if (el) el.value = data[key];
-            }
-        }
-        
-        if (tipe === 'cuti' && data.sig_cuti) {
-            loadCanvasFromBase64('canvas-cuti-pemohon', data.sig_cuti);
-        } else if (tipe === 'tugas') {
-            if (data.sig_pemberi) loadCanvasFromBase64('canvas-tugas-pemberi', data.sig_pemberi);
-            if (data.sig_pegawai) loadCanvasFromBase64('canvas-tugas-pegawai', data.sig_pegawai);
-            if (data.sig_mengetahui) loadCanvasFromBase64('canvas-tugas-mengetahui', data.sig_mengetahui);
-        }
-    }
-
-    // ==========================================
-    // LOGIKA LINK WHATSAPP & PENGUNCIAN (DIPERBARUI)
-    // ==========================================
-    function startWA(tipe, targetRole) {
-        const data = getFormData(tipe);
-        const encoded = encodeData(data);
-        
-        // Base URL tanpa nomor WA
-        const baseUrl = `https://warso-id.github.io/25-form-izin-cuti-idt-plc-sti/`;
-        
-        let targetLabel = '';
-        if (targetRole === 'atasan') targetLabel = 'Atasan Langsung';
-        if (targetRole === 'pegawai') targetLabel = 'Pegawai yang Ditugaskan';
-        
-        const link = `${baseUrl}?form=${tipe}&role=${targetRole}&data=${encoded}`;
-        const text = `Halo, terdapat formulir ${tipe.toUpperCase()} yang membutuhkan tindakan Anda (Tahap: ${targetLabel}).\nSilakan buka tautan berikut:\n${link}`;
-        
-        // Langsung buka WhatsApp ke layar pemilihan kontak (hanya bisa pilih 1)
-        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-    }
-
-    function generateNextWA(tipe, currentRole) {
-        const newData = getFormData(tipe);
-        const encoded = encodeData(newData);
-        const baseUrl = `https://warso-id.github.io/25-form-izin-cuti-idt-plc-sti/`;
-        
-        let nextRole = 'final';
-        let nextLabel = 'Pemohon';
-        
-        if (tipe === 'cuti') {
-            if (currentRole === 'atasan') { nextRole = 'sdm'; nextLabel = 'Kepegawaian (SDM)'; }
-            else if (currentRole === 'sdm') { nextRole = 'final'; nextLabel = 'Pemohon'; }
-        } else {
-            if (currentRole === 'pegawai') { nextRole = 'mengetahui'; nextLabel = 'Atasan (Mengetahui)'; }
-            else if (currentRole === 'mengetahui') { nextRole = 'final'; nextLabel = 'Pemohon'; }
-        }
-        
-        const link = `${baseUrl}?form=${tipe}&role=${nextRole}&data=${encoded}`;
-        const text = `Halo, formulir ${tipe.toUpperCase()} telah diperbarui. Silakan buka tautan berikut untuk melanjutkan (Tahap: ${nextLabel}):\n${link}`;
-        
-        // Langsung buka WhatsApp ke layar pemilihan kontak (hanya bisa pilih 1)
-        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-        
-        // Set device ini ke status final agar tombol Kirim Data & Print muncul
-        setTimeout(() => {
-            window.location.href = `${baseUrl}?form=${tipe}&role=final&data=${encoded}`;
-        }, 1000);
-    }
-
-    function setupRole(tipe, role, data) {
-        const form = document.getElementById(tipe === 'cuti' ? 'cutiForm' : 'tugasForm');
-        const banner = document.getElementById('role-banner');
-        
-        document.getElementById('main-tabs').style.display = 'none';
-        banner.style.display = 'block';
-        banner.innerHTML = `<b>MODE ${role.toUpperCase()}</b> - Silakan isi bagian Anda. <br><a onclick="window.location.href=window.location.href.split('?')[0]">Kembali ke Form Baru</a>`;
-        
-        form.querySelectorAll('input, textarea').forEach(el => {
-            el.disabled = true;
-            el.style.backgroundColor = '#f4f4f4';
-        });
-        
-        form.querySelectorAll('canvas').forEach(c => {
-            c.style.pointerEvents = 'none';
-            c.parentElement.style.opacity = '0.6';
-            const clearBtn = c.parentElement.querySelector('.btn-clear');
-            if (clearBtn) clearBtn.style.display = 'none';
-        });
-        
-        form.querySelector('.btn-submit').style.display = 'none';
-        form.querySelector('.btn-print').style.display = 'none';
-        form.querySelectorAll('.btn-wa').forEach(btn => btn.style.display = 'none');
-        
-        applyData(tipe, data);
-
-        let nextWaBtnId = '';
-        
-        if (tipe === 'cuti') {
-            if (role === 'atasan') {
-                form.querySelectorAll('[name="c_atasan_setuju"]').forEach(el => el.disabled = false);
-                form.querySelector('[name="c_atasan_alasan"]').disabled = false;
-                form.querySelector('[name="c_atasan_nama"]').disabled = false;
-                nextWaBtnId = 'btn-wa-cuti-sdm';
-            } else if (role === 'sdm') {
-                form.querySelector('[name="c_sisa_berjalan"]').disabled = false;
-                form.querySelector('[name="c_sisa_lalu"]').disabled = false;
-                nextWaBtnId = 'btn-wa-cuti-final';
-            } else if (role === 'final') {
-                form.querySelector('.btn-submit').style.display = 'block';
-                form.querySelector('.btn-submit').disabled = false;
-                form.querySelector('.btn-submit').style.backgroundColor = '#28a745';
-                form.querySelector('.btn-submit').style.opacity = '1';
-                
-                form.querySelector('.btn-print').style.display = 'block';
-                form.querySelector('.btn-print').disabled = false;
-                form.querySelector('.btn-print').style.backgroundColor = '#007bff';
-                
-                banner.innerHTML = `<b>MODE FINAL</b> - Semua persetujuan selesai. Silakan Kirim Data atau Cetak. <br><a onclick="window.location.href=window.location.href.split('?')[0]">Kembali ke Form Baru</a>`;
-                return;
-            }
-        } else if (tipe === 'tugas') {
-            if (role === 'pegawai') {
-                form.querySelector('[name="t_nama_pegawai_ditugaskan"]').disabled = false;
-                const c = document.getElementById('canvas-tugas-pegawai');
-                c.style.pointerEvents = 'auto';
-                c.parentElement.style.opacity = '1';
-                c.parentElement.querySelector('.btn-clear').style.display = 'block';
-                nextWaBtnId = 'btn-wa-tugas-mengetahui';
-            } else if (role === 'mengetahui') {
-                form.querySelector('[name="t_tanggal_mengetahui"]').disabled = false;
-                form.querySelector('[name="t_nama_mengetahui"]').disabled = false;
-                const c = document.getElementById('canvas-tugas-mengetahui');
-                c.style.pointerEvents = 'auto';
-                c.parentElement.style.opacity = '1';
-                c.parentElement.querySelector('.btn-clear').style.display = 'block';
-                nextWaBtnId = 'btn-wa-tugas-final';
-            } else if (role === 'final') {
-                form.querySelector('.btn-submit').style.display = 'block';
-                form.querySelector('.btn-submit').disabled = false;
-                form.querySelector('.btn-submit').style.backgroundColor = '#28a745';
-                form.querySelector('.btn-submit').style.opacity = '1';
-                
-                form.querySelector('.btn-print').style.display = 'block';
-                form.querySelector('.btn-print').disabled = false;
-                form.querySelector('.btn-print').style.backgroundColor = '#007bff';
-                
-                banner.innerHTML = `<b>MODE FINAL</b> - Semua tanda tangan selesai. Silakan Kirim Data atau Cetak. <br><a onclick="window.location.href=window.location.href.split('?')[0]">Kembali ke Form Baru</a>`;
-                return;
-            }
-        }
-        
-        if (nextWaBtnId) {
-            const nextBtn = document.getElementById(nextWaBtnId);
-            nextBtn.style.display = 'block';
-            nextBtn.onclick = () => generateNextWA(tipe, role);
-        }
-    }
-
-    // ==========================================
-    // LOGIKA UTAMA SAAT HALAMAN DIMUAT
-    // ==========================================
-    window.addEventListener('load', () => {
-        canvasConfigs.forEach(cfg => initCanvas(cfg.id, cfg.locked));
-        document.querySelectorAll('input.date-input').forEach(applyDateMask);
-
-        const urlParams = new URLSearchParams(window.location.search);
-        const tipe = urlParams.get('form');
-        const role = urlParams.get('role');
-        const dataStr = urlParams.get('data');
-
-        if (tipe && role && dataStr) {
-            const data = decodeData(dataStr);
-            if (data) {
-                document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
-                document.getElementById('form-' + tipe).classList.add('active');
-                setupRole(tipe, role, data);
-            }
-        }
+// ============================================================
+// SERVER: SUBMIT (dengan fallback no-cors)
+// ============================================================
+async function submitToServer(action, data){
+  // Coba cors dulu (bisa baca response)
+  try {
+    const res = await fetch(GAS_URL, {
+      method:'POST',
+      mode:'cors',
+      headers:{'Content-Type':'text/plain'},
+      body: JSON.stringify({action, data})
     });
-
-    // ==========================================
-    // FUNGSI BAWAAN FORM (TAB, CANVAS, SUBMIT)
-    // ==========================================
-    function switchTab(tabId, element) {
-        document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
-        document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
-        document.getElementById('form-' + tabId).classList.add('active');
-        element.classList.add('active');
+    if (res.ok){
+      const j = await res.json();
+      return j;
     }
-
-    function applyDateMask(input) {
-        input.addEventListener('input', function () {
-            const digits = this.value.replace(/\D/g, '').slice(0, 8);
-            let out = digits;
-            if (digits.length > 4) {
-                out = digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/' + digits.slice(4);
-            } else if (digits.length > 2) {
-                out = digits.slice(0, 2) + '/' + digits.slice(2);
-            }
-            this.value = out;
-        });
-
-        input.addEventListener('keydown', function (e) {
-            if (e.key === 'Backspace') {
-                const pos = this.selectionStart;
-                if (pos === this.selectionEnd && pos > 0 && this.value.charAt(pos - 1) === '/') {
-                    e.preventDefault();
-                    const v = this.value;
-                    this.value = v.slice(0, pos - 1) + v.slice(pos);
-                    this.setSelectionRange(pos - 1, pos - 1);
-                    this.dispatchEvent(new Event('input'));
-                }
-            }
-        });
-
-        input.addEventListener('blur', function () {
-            let v = this.value.replace(/\D/g, '');
-            if (v.length === 0) return;
-            if (v.length <= 2) v = v.padStart(2, '0') + '0000';
-            else if (v.length <= 4) v = v.padStart(4, '0') + '0000';
-            else v = v.padEnd(8, '0');
-            this.value = v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4, 8);
-        });
-    }
-
-    function toISO(val) {
-        if (!val) return '';
-        const m = val.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-        return m ? (m[3] + '-' + m[2] + '-' + m[1]) : val;
-    }
-
-    function isValidDate(val) {
-        const m = val.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-        if (!m) return false;
-        const d = +m[1], mo = +m[2], y = +m[3];
-        if (mo < 1 || mo > 12 || d < 1 || d > 31) return false;
-        const dt = new Date(y, mo - 1, d);
-        return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
-    }
-
-    const canvases = {};
-    const canvasConfigs = [
-        { id: 'canvas-cuti-pemohon', locked: false },
-        { id: 'canvas-tugas-pemberi', locked: false },
-        { id: 'canvas-tugas-pegawai', locked: false },
-        { id: 'canvas-tugas-mengetahui', locked: false }
-    ];
-
-    function initCanvas(id, isLocked) {
-        const canvas = document.getElementById(id);
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = '#000';
-        let isDrawing = false;
-
-        function getPos(e) {
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
-            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-            return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
-        }
-
-        if (!isLocked) {
-            canvas.addEventListener('mousedown', (e) => { isDrawing = true; ctx.beginPath(); ctx.moveTo(getPos(e).x, getPos(e).y); });
-            canvas.addEventListener('mousemove', (e) => { if (isDrawing) { ctx.lineTo(getPos(e).x, getPos(e).y); ctx.stroke(); } });
-            canvas.addEventListener('mouseup', () => { isDrawing = false; });
-            canvas.addEventListener('mouseout', () => { isDrawing = false; });
-            canvas.addEventListener('touchstart', (e) => { e.preventDefault(); isDrawing = true; ctx.beginPath(); ctx.moveTo(getPos(e).x, getPos(e).y); }, {passive: false});
-            canvas.addEventListener('touchmove', (e) => { e.preventDefault(); if (isDrawing) { ctx.lineTo(getPos(e).x, getPos(e).y); ctx.stroke(); } }, {passive: false});
-            canvas.addEventListener('touchend', (e) => { e.preventDefault(); isDrawing = false; });
-        }
-        canvases[id] = canvas;
-    }
-
-    function clearCanvas(id) {
-        const canvas = document.getElementById(id);
-        const ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-
-    function uploadSig(event, canvasId) {
-        const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const img = new Image();
-            img.onload = function() {
-                const canvas = document.getElementById(canvasId);
-                const ctx = canvas.getContext('2d');
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                const hRatio = canvas.width / img.width;
-                const vRatio = canvas.height / img.height;
-                const ratio  = Math.min(hRatio, vRatio);
-                const centerShift_x = (canvas.width - img.width * ratio) / 2;
-                const centerShift_y = (canvas.height - img.height * ratio) / 2;
-                ctx.drawImage(img, 0, 0, img.width, img.height,
-                              centerShift_x, centerShift_y, img.width * ratio, img.height * ratio);
-            }
-            img.src = e.target.result;
-        }
-        reader.readAsDataURL(file);
-    }
-
-    function printForm(tabId) {
-        const activeTab = document.getElementById('form-' + tabId);
-        if (!activeTab.classList.contains('active')) {
-            document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
-            activeTab.classList.add('active');
-        }
-        setTimeout(() => { window.print(); }, 300);
-    }
-
-    function getCheckboxValues(form, name) {
-        return Array.from(form.querySelectorAll(`input[name="${name}"]:checked`)).map(cb => cb.value).join(', ');
-    }
-
-    function validateDates(form) {
-        const inputs = form.querySelectorAll('input.date-input:not([disabled])');
-        for (const inp of inputs) {
-            if (!inp.value) {
-                if (inp.hasAttribute('required')) { alert('Tanggal wajib diisi (format dd/mm/yyyy).'); inp.focus(); return false; }
-                continue;
-            }
-            if (!isValidDate(inp.value)) {
-                alert('Format tanggal salah. Gunakan dd/mm/yyyy, contoh 05/12/2026.');
-                inp.focus();
-                return false;
-            }
-        }
-        return true;
-    }
-
-    document.getElementById('cutiForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-        const form = e.target;
-        if (!validateDates(form)) return;
-
-        const formData = new FormData(form);
-        const data = {
-            tipe: 'cuti',
-            nama: formData.get('c_nama'), jabatan: formData.get('c_jabatan'),
-            unit: formData.get('c_unit'), hp: formData.get('c_hp'), alamat: formData.get('c_alamat'),
-            jenis: getCheckboxValues(form, 'c_jenis'),
-            mulai: toISO(formData.get('c_mulai')),
-            selesai: toISO(formData.get('c_selesai')),
-            total: formData.get('c_total'), alasan: formData.get('c_alasan'),
-            pengganti_nama: formData.get('c_pengganti_nama'),
-            pengganti_jabatan: formData.get('c_pengganti_jabatan'),
-            atasan_setuju: getCheckboxValues(form, 'c_atasan_setuju'),
-            atasan_alasan: formData.get('c_atasan_alasan'),
-            atasan_nama: formData.get('c_atasan_nama'),
-            sdm_setuju: getCheckboxValues(form, 'c_sdm_setuju'),
-            sdm_tanggal: formData.get('c_sdm_tanggal'),
-            sisa_berjalan: formData.get('c_sisa_berjalan'),
-            sisa_lalu: formData.get('c_sisa_lalu'),
-            ttd_nama: formData.get('c_ttd_nama'),
-            ttd_tanggal: toISO(formData.get('c_ttd_tanggal')),
-            sig_pemohon: getCanvasData('canvas-cuti-pemohon')
-        };
-        submitData(data, form);
+  } catch(_){}
+  // Fallback no-cors
+  try {
+    await fetch(GAS_URL, {
+      method:'POST',
+      mode:'no-cors',
+      headers:{'Content-Type':'text/plain'},
+      body: JSON.stringify({action, data})
     });
+    return { status:'sent', pdfUrl:null, message:'Data terkirim (konfirmasi PDF tidak tersedia).' };
+  } catch(e){
+    return { status:'error', message: e.toString() };
+  }
+}
 
-    document.getElementById('tugasForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-        const form = e.target;
-        if (!validateDates(form)) return;
+// ============================================================
+// WHATSAPP FLOW (short link, per-jenjang, max 25 kata)
+// ============================================================
+async function startWA(tipe, targetRole){
+  const data = getFormData(tipe);
+  const id = newId();
+  storeData(id, tipe, data);
 
-        const formData = new FormData(form);
-        const data = {
-            tipe: 'tugas',
-            nama: formData.get('t_nama'), jabatan: formData.get('t_jabatan'),
-            unit: formData.get('t_unit'), tujuan: formData.get('t_tujuan'),
-            lokasi: formData.get('t_lokasi'),
-            mulai: toISO(formData.get('t_mulai')),
-            selesai: toISO(formData.get('t_selesai')),
-            keterangan: formData.get('t_keterangan'),
-            pemberi_nama: formData.get('t_pemberi_nama'),
-            pemberi_jabatan: formData.get('t_pemberi_jabatan'),
-            nama_pemberi_tugas: formData.get('t_nama_pemberi_tugas'),
-            nama_pegawai_ditugaskan: formData.get('t_nama_pegawai_ditugaskan'),
-            tanggal_pemberi: toISO(formData.get('t_tanggal_pemberi')),
-            tanggal_mengetahui: toISO(formData.get('t_tanggal_mengetahui')),
-            nama_mengetahui: formData.get('t_nama_mengetahui'),
-            sig_pemberi: getCanvasData('canvas-tugas-pemberi'),
-            sig_pegawai: getCanvasData('canvas-tugas-pegawai'),
-            sig_mengetahui: getCanvasData('canvas-tugas-mengetahui')
-        };
-        submitData(data, form);
-    });
+  const link = `${BASE_URL}?id=${id}&form=${tipe}&role=${targetRole}`;
+  let msg = "";
+  if (tipe === 'cuti' && targetRole === 'atasan') msg = `Mohon persetujuan cuti saya. Buka: ${link}`;
+  else if (tipe === 'cuti' && targetRole === 'sdm') msg = `Cuti disetujui atasan. Mohon verifikasi SDM: ${link}`;
+  else if (tipe === 'tugas' && targetRole === 'pegawai') msg = `Surat tugas untuk Anda. Tanda tangan: ${link}`;
+  else if (tipe === 'tugas' && targetRole === 'mengetahui') msg = `Surat tugas, mohon mengetahui & tanda tangan: ${link}`;
+  else msg = `Formulir ${tipe}. Buka: ${link}`;
 
-    function submitData(data, formElement) {
-        const btn = formElement.querySelector('.btn-submit');
-        const originalText = btn.innerText;
-        btn.disabled = true;
-        btn.innerText = 'Mengirim data...';
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+}
 
-        fetch(GAS_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain' },
-            body: JSON.stringify(data)
-        }).then(() => {
-            alert('Data berhasil dikirim & disinkronkan ke Spreadsheet!');
-            window.location.href = window.location.href.split('?')[0];
-        }).catch(err => {
-            alert('Terjadi kesalahan jaringan: ' + err);
-            btn.disabled = false;
-            btn.innerText = originalText;
-        });
+async function generateNextWA(tipe, currentRole){
+  const data = getFormData(tipe);
+  const id = newId();
+  storeData(id, tipe, data);
+
+  let nextRole, msg;
+  if (tipe === 'cuti'){
+    if (currentRole === 'atasan'){ nextRole = 'sdm'; msg = `Cuti sudah disetujui atasan. Verifikasi SDM: `; }
+    else if (currentRole === 'sdm'){ nextRole = 'final'; msg = `Cuti selesai diproses. Cetak & submit: `; }
+  } else {
+    if (currentRole === 'pegawai'){ nextRole = 'mengetahui'; msg = `Pegawai sudah TTD. Mohon mengetahui: `; }
+    else if (currentRole === 'mengetahui'){ nextRole = 'final'; msg = `Surat tugas selesai. Cetak & submit: `; }
+  }
+  const link = `${BASE_URL}?id=${id}&form=${tipe}&role=${nextRole}`;
+
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg + link)}`, '_blank');
+
+  // Perangkat ini juga pindah ke final
+  setTimeout(() => {
+    window.location.href = `${BASE_URL}?id=${id}&form=${tipe}&role=final`;
+  }, 1200);
+}
+
+// ============================================================
+// LOCK PER-JENJANG
+// ============================================================
+function lockAll(form){
+  form.querySelectorAll('input, textarea').forEach(el => {
+    el.disabled = true;
+    el.style.backgroundColor = '#f4f4f4';
+  });
+  form.querySelectorAll('canvas').forEach(c => {
+    c.style.pointerEvents = 'none';
+    c.style.opacity = '0.6';
+  });
+  form.querySelectorAll('.btn-clear, .btn-clear-mini, .paraf-upload, .file-upload-wrapper').forEach(b => {
+    if (b) b.style.display = 'none';
+  });
+  form.querySelector('.btn-submit').style.display = 'none';
+  form.querySelector('.btn-print').style.display = 'none';
+  form.querySelectorAll('.btn-wa').forEach(b => b.style.display = 'none');
+}
+
+function unlockCanvas(canvasId){
+  const c = document.getElementById(canvasId);
+  if (!c) return;
+  c.style.pointerEvents = 'auto';
+  c.style.opacity = '1';
+  const clearBtn = c.parentElement.querySelector('.btn-clear') || c.parentElement.querySelector('.btn-clear-mini');
+  if (clearBtn) clearBtn.style.display = 'block';
+}
+
+function unlockUploadForCanvas(canvasId){
+  const c = document.getElementById(canvasId);
+  if (!c) return;
+  const wrap = c.closest('.sig-box') || c.closest('.input-wrapper') || c.parentElement.parentElement;
+  const fu = wrap.querySelector('.file-upload-wrapper');
+  if (fu) fu.style.display = 'flex';
+  const pu = wrap.querySelector('.paraf-upload');
+  if (pu) pu.style.display = 'inline-block';
+}
+
+function setupRole(tipe, role, data){
+  const form = document.getElementById(tipe === 'cuti' ? 'cutiForm' : 'tugasForm');
+  const banner = document.getElementById('role-banner');
+
+  document.getElementById('main-tabs').style.display = 'none';
+  document.getElementById('form-' + tipe).classList.add('active');
+  document.getElementById('form-' + (tipe === 'cuti' ? 'tugas' : 'cuti')).classList.remove('active');
+  banner.style.display = 'block';
+  banner.innerHTML = `<b>MODE ${role.toUpperCase()}</b> — Silakan isi bagian Anda.<br>
+    <a onclick="window.location.href=window.location.pathname">Kembali ke Form Baru</a>`;
+
+  lockAll(form);
+  applyData(tipe, data);
+
+  if (tipe === 'cuti'){
+    if (role === 'atasan'){
+      form.querySelectorAll('[name="c_atasan_setuju"]').forEach(el => { el.disabled = false; el.style.backgroundColor=''; });
+      form.querySelector('[name="c_atasan_alasan"]').disabled = false;
+      form.querySelector('[name="c_atasan_nama"]').disabled = false;
+      form.querySelector('[name="c_atasan_nama"]').style.backgroundColor = '';
+      unlockCanvas('paraf-cuti-atasan');
+      unlockUploadForCanvas('paraf-cuti-atasan');
+      const btn = document.getElementById('btn-wa-cuti-sdm');
+      btn.style.display = 'block';
+      btn.onclick = () => generateNextWA('cuti','atasan');
+    } else if (role === 'sdm'){
+      form.querySelectorAll('[name="c_sdm_setuju"]').forEach(el => { el.disabled = false; el.style.backgroundColor=''; });
+      form.querySelector('[name="c_sdm_tanggal"]').disabled = false;
+      form.querySelector('[name="c_sdm_tanggal"]').style.backgroundColor = '';
+      form.querySelector('[name="c_sisa_berjalan"]').disabled = false;
+      form.querySelector('[name="c_sisa_lalu"]').disabled = false;
+      form.querySelector('[name="c_sisa_berjalan"]').style.backgroundColor = '';
+      form.querySelector('[name="c_sisa_lalu"]').style.backgroundColor = '';
+      unlockCanvas('paraf-cuti-sdm');
+      unlockUploadForCanvas('paraf-cuti-sdm');
+      const btn = document.getElementById('btn-wa-cuti-final');
+      btn.style.display = 'block';
+      btn.onclick = () => generateNextWA('cuti','sdm');
+    } else if (role === 'final'){
+      CURRENT.isFinal = true; CURRENT.tipe = tipe;
+      const submit = form.querySelector('.btn-submit');
+      submit.style.display = 'block';
+      submit.disabled = true; // terkunci sampai cetak
+      const printB = form.querySelector('.btn-print');
+      printB.style.display = 'block';
+      printB.disabled = false;
+      banner.innerHTML = `<b>MODE FINAL</b> — Cetak dulu, lalu tombol Kirim akan terbuka otomatis.<br>
+        <a onclick="window.location.href=window.location.pathname">Kembali ke Form Baru</a>`;
     }
+  } else if (tipe === 'tugas'){
+    if (role === 'pegawai'){
+      form.querySelector('[name="t_nama_pegawai_ditugaskan"]').disabled = false;
+      form.querySelector('[name="t_nama_pegawai_ditugaskan"]').style.backgroundColor = '';
+      unlockCanvas('canvas-tugas-pegawai');
+      unlockUploadForCanvas('canvas-tugas-pegawai');
+      const btn = document.getElementById('btn-wa-tugas-mengetahui');
+      btn.style.display = 'block';
+      btn.onclick = () => generateNextWA('tugas','pegawai');
+    } else if (role === 'mengetahui'){
+      form.querySelector('[name="t_tanggal_mengetahui"]').disabled = false;
+      form.querySelector('[name="t_nama_mengetahui"]').disabled = false;
+      form.querySelector('[name="t_tanggal_mengetahui"]').style.backgroundColor = '';
+      form.querySelector('[name="t_nama_mengetahui"]').style.backgroundColor = '';
+      unlockCanvas('canvas-tugas-mengetahui');
+      unlockUploadForCanvas('canvas-tugas-mengetahui');
+      const btn = document.getElementById('btn-wa-tugas-final');
+      btn.style.display = 'block';
+      btn.onclick = () => generateNextWA('tugas','mengetahui');
+    } else if (role === 'final'){
+      CURRENT.isFinal = true; CURRENT.tipe = tipe;
+      const submit = form.querySelector('.btn-submit');
+      submit.style.display = 'block';
+      submit.disabled = true;
+      const printB = form.querySelector('.btn-print');
+      printB.style.display = 'block';
+      printB.disabled = false;
+      banner.innerHTML = `<b>MODE FINAL</b> — Cetak dulu, lalu tombol Kirim akan terbuka otomatis.<br>
+        <a onclick="window.location.href=window.location.pathname">Kembali ke Form Baru</a>`;
+    }
+  }
+}
+
+// ============================================================
+// PRINT → AFTER PRINT UNLOCK SUBMIT
+// ============================================================
+function printForm(tabId){
+  const sec = document.getElementById('form-' + tabId);
+  if (!sec.classList.contains('active')){
+    document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
+    sec.classList.add('active');
+  }
+  setTimeout(() => window.print(), 200);
+}
+
+function unlockFinalSubmit(){
+  if (!CURRENT.isFinal) return;
+  const form = document.getElementById(CURRENT.tipe === 'cuti' ? 'cutiForm' : 'tugasForm');
+  const submit = form.querySelector('.btn-submit');
+  if (submit){
+    submit.disabled = false;
+    submit.style.backgroundColor = '#28a745';
+    submit.style.opacity = '1';
+    submit.textContent = 'Kirim Data & Generate PDF';
+  }
+}
+
+// Dengar afterprint (berbagai browser)
+window.addEventListener('afterprint', unlockFinalSubmit);
+if (window.matchMedia){
+  window.matchMedia('print').addEventListener?.('change', (mql) => {
+    if (!mql.matches) unlockFinalSubmit();
+  });
+}
+
+// ============================================================
+// SUBMIT FORM
+// ============================================================
+function validateDates(form){
+  const inputs = form.querySelectorAll('input.date-input:not([disabled])');
+  for (const inp of inputs){
+    if (!inp.value){
+      if (inp.hasAttribute('required')){ alert('Tanggal wajib diisi (dd/mm/yyyy).'); inp.focus(); return false; }
+      continue;
+    }
+    if (!isValidDate(inp.value)){
+      alert('Format tanggal salah. Gunakan dd/mm/yyyy.');
+      inp.focus();
+      return false;
+    }
+  }
+  return true;
+}
+function toISO(v){
+  if (!v) return '';
+  const m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  return m ? (m[3] + '-' + m[2] + '-' + m[1]) : v;
+}
+function isValidDate(val){
+  const m = val.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!m) return false;
+  const d=+m[1], mo=+m[2], y=+m[3];
+  if (mo<1||mo>12||d<1||d>31) return false;
+  const dt = new Date(y, mo-1, d);
+  return dt.getFullYear()===y && dt.getMonth()===mo-1 && dt.getDate()===d;
+}
+function applyDateMask(input){
+  input.addEventListener('input', function(){
+    const digits = this.value.replace(/\D/g,'').slice(0,8);
+    let out = digits;
+    if (digits.length > 4) out = digits.slice(0,2)+'/'+digits.slice(2,4)+'/'+digits.slice(4);
+    else if (digits.length > 2) out = digits.slice(0,2)+'/'+digits.slice(2);
+    this.value = out;
+  });
+  input.addEventListener('blur', function(){
+    let v = this.value.replace(/\D/g,'');
+    if (!v.length) return;
+    if (v.length <= 2) v = v.padStart(2,'0') + '0000';
+    else if (v.length <= 4) v = v.padStart(4,'0') + '0000';
+    else v = v.padEnd(8,'0');
+    this.value = v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4,8);
+  });
+}
+
+async function handleSubmit(tipe, form){
+  if (!validateDates(form)) return;
+  const btn = form.querySelector('.btn-submit');
+  const original = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Mengirim & generate PDF...';
+
+  const fd = new FormData(form);
+  let data;
+  if (tipe === 'cuti'){
+    data = {
+      tipe:'cuti',
+      nama: fd.get('c_nama'), jabatan: fd.get('c_jabatan'), unit: fd.get('c_unit'),
+      hp: fd.get('c_hp'), alamat: fd.get('c_alamat'),
+      jenis: Array.from(form.querySelectorAll('input[name="c_jenis"]:checked')).map(c=>c.value).join(', '),
+      mulai: toISO(fd.get('c_mulai')), selesai: toISO(fd.get('c_selesai')),
+      total: fd.get('c_total'), alasan: fd.get('c_alasan'),
+      pengganti_nama: fd.get('c_pengganti_nama'), pengganti_jabatan: fd.get('c_pengganti_jabatan'),
+      atasan_setuju: fd.get('c_atasan_setuju') || '',
+      atasan_alasan: fd.get('c_atasan_alasan'),
+      atasan_nama: fd.get('c_atasan_nama'),
+      sdm_setuju: fd.get('c_sdm_setuju') || '',
+      sdm_tanggal: fd.get('c_sdm_tanggal'),
+      sisa_berjalan: fd.get('c_sisa_berjalan'), sisa_lalu: fd.get('c_sisa_lalu'),
+      ttd_nama: fd.get('c_ttd_nama'), ttd_tanggal: toISO(fd.get('c_ttd_tanggal')),
+      sig_pemohon: getCanvasData('canvas-cuti-pemohon'),
+      paraf_atasan: getCanvasData('paraf-cuti-atasan'),
+      paraf_sdm: getCanvasData('paraf-cuti-sdm')
+    };
+  } else {
+    data = {
+      tipe:'tugas',
+      nama: fd.get('t_nama'), jabatan: fd.get('t_jabatan'), unit: fd.get('t_unit'),
+      tujuan: fd.get('t_tujuan'), lokasi: fd.get('t_lokasi'),
+      mulai: toISO(fd.get('t_mulai')), selesai: toISO(fd.get('t_selesai')),
+      keterangan: fd.get('t_keterangan'),
+      pemberi_nama: fd.get('t_pemberi_nama'), pemberi_jabatan: fd.get('t_pemberi_jabatan'),
+      nama_pemberi_tugas: fd.get('t_nama_pemberi_tugas'),
+      nama_pegawai_ditugaskan: fd.get('t_nama_pegawai_ditugaskan'),
+      tanggal_pemberi: toISO(fd.get('t_tanggal_pemberi')),
+      tanggal_mengetahui: toISO(fd.get('t_tanggal_mengetahui')),
+      nama_mengetahui: fd.get('t_nama_mengetahui'),
+      sig_pemberi: getCanvasData('canvas-tugas-pemberi'),
+      sig_pegawai: getCanvasData('canvas-tugas-pegawai'),
+      sig_mengetahui: getCanvasData('canvas-tugas-mengetahui')
+    };
+  }
+
+  const action = tipe === 'cuti' ? 'submit_cuti' : 'submit_tugas';
+  const res = await submitToServer(action, data);
+
+  if (res.status === 'success'){
+    const pdfLink = res.pdfUrl && res.pdfUrl !== '-' ? `\n\nPDF: ${res.pdfUrl}` : '';
+    alert('✅ Data & PDF berhasil disimpan!' + pdfLink);
+    window.location.href = window.location.pathname;
+  } else if (res.status === 'sent'){
+    alert('✅ Data terkirim! PDF sedang dibuat di folder Drive.');
+    window.location.href = window.location.pathname;
+  } else {
+    alert('❌ Gagal: ' + (res.message || 'Coba lagi.'));
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+}
+
+// ============================================================
+// LOAD & INIT
+// ============================================================
+window.addEventListener('load', () => {
+  canvasConfigs.forEach(c => initCanvas(c.id));
+  document.querySelectorAll('input.date-input').forEach(applyDateMask);
+
+  document.getElementById('cutiForm').addEventListener('submit', e => {
+    e.preventDefault(); handleSubmit('cuti', e.target);
+  });
+  document.getElementById('tugasForm').addEventListener('submit', e => {
+    e.preventDefault(); handleSubmit('tugas', e.target);
+  });
+
+  // Parse URL
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('id');
+  const tipe = params.get('form');
+  const role = params.get('role');
+
+  if (tipe && role){
+    document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
+    document.getElementById('form-' + tipe).classList.add('active');
+  }
+
+  if (id && tipe && role){
+    CURRENT = { tipe, role, id, isFinal: role === 'final' };
+    // Load data via JSONP
+    fetchData(id, (res) => {
+      if (!res){
+        alert('Data tidak ditemukan atau sudah kedaluwarsa. Silakan minta link baru.');
+        return;
+      }
+      setupRole(tipe, role, res.data);
+    });
+  } else {
+    // Pemohon mode: form baru
+    CURRENT = { tipe: null, role: 'pemohon', id: null, isFinal: false };
+    // Tidak ada lock; semua bisa diedit
+    // Tombol WA aktif
+  }
+});
+
+function switchTab(tabId, el){
+  document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('form-' + tabId).classList.add('active');
+  el.classList.add('active');
+}
 </script>
+</body>
+</html>
